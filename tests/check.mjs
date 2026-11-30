@@ -1,7 +1,7 @@
 import {grade3Bank} from '../dist/grade3-bank.mjs'
 import assert from 'node:assert/strict'
 import {grades,activeGrade,activeTopics,exercise,matches,parse} from '../dist/math.mjs'
-import {buySupply,pointsForAnswer,animals, profile, gradeAnswer, record, rank, progress, dailySet, claim, buy, care, readPet, feedingStatus, sweepPets, petExpired, feedingPointMs, valid, today} from '../dist/game.mjs'
+import {buySupply,pointsForAnswer,animals, profile, gradeAnswer, record, rank, progress, dailySet, claim, buy, care, readPet, feedingStatus, sweepPets, petExpired, feedingPointMs, foodDuration, foodInventory, foodReserveMs, getSupply, valid, today} from '../dist/game.mjs'
 
 const placeNames=[
  'jedności','dziesiątek','setek','tysięcy','dziesiątek tysięcy','setek tysięcy',
@@ -219,44 +219,53 @@ for(const [level,good,bad] of [[3,8,-4],[4,10,-5],[5,13,-7]]){
  assert.equal(pointsForAnswer(false,level),bad)
 }
 const caretaker=profile('Opiekun')
-caretaker.coins=400
+caretaker.coins=1000
 const evening=Date.parse('2026-11-24T22:59:00Z'),hour=3600000
 assert(buy(caretaker,0,evening))
 assert(buy(caretaker,1,evening))
-assert(buySupply(caretaker,'apple'))
 assert(buySupply(caretaker,'ball'))
-const earn=(n,t)=>{for(let i=0;i<n;i++)gradeAnswer(caretaker,4,'natural',4,true,today(t),t)}
-earn(14,evening)
 assert(!care(caretaker,0,'food',evening,'apple'))
-earn(1,evening)
 assert(!care(caretaker,0,'food',evening,'meal'))
-assert(care(caretaker,0,'food',evening,'apple'))
-assert.equal(caretaker.supplies.apple,0)
-assert.equal(feedingStatus(caretaker,evening).available,0)
+assert.equal(foodDuration(getSupply('apple')),5760000)
+assert.equal(foodDuration(getSupply('crunch')),10368000)
+assert.equal(foodDuration(getSupply('feast')),17280000)
+assert.equal(feedingPointMs*150,24*hour)
+for(const [id,n] of [['apple',3],['feast',5],['crunch',1]])for(let j=0;j<n;j++)assert(buySupply(caretaker,id))
+assert.deepEqual(foodInventory(caretaker).map(row=>row.count),[3,1,5])
+assert.equal(foodReserveMs(caretaker),198*feedingPointMs)
+const balance=caretaker.coins
+caretaker.credits=[evening]
+const oldCredits=caretaker.credits.slice()
+for(let j=0;j<5;j++)assert(care(caretaker,0,'food',evening,'feast'))
+assert.equal(caretaker.pets[0].fedUntil,evening+24*hour)
+assert.equal(caretaker.supplies.feast,0)
+assert.equal(caretaker.coins,balance)
+assert.deepEqual(caretaker.credits,oldCredits)
 assert.equal(readPet(caretaker.pets[0],evening+12*hour).food,75)
 assert.equal(readPet(caretaker.pets[0],evening+24*hour).food,0)
-assert(buySupply(caretaker,'apple'))
-earn(15,evening+hour)
-assert(care(caretaker,0,'food',evening+hour,'apple',10))
-assert.equal(caretaker.pets[0].fedUntil,evening+24*hour+96*60000)
-assert.equal(feedingStatus(caretaker,evening+hour).available,14)
-assert(buySupply(caretaker,'apple'))
-assert(care(caretaker,0,'food',evening+hour,'apple',140))
-assert.equal(caretaker.pets[0].fedUntil,evening+48*hour)
-assert.equal(readPet(caretaker.pets[0],evening+2*hour).food,150)
+assert(care(caretaker,0,'food',evening+hour,'apple'))
+assert.equal(caretaker.pets[0].fedUntil,evening+24*hour+5760000)
+assert(care(caretaker,0,'food',evening+hour,'crunch'))
+assert.equal(caretaker.pets[0].fedUntil,evening+24*hour+5760000+10368000)
+assert.equal(readPet(caretaker.pets[0],evening+hour).food,150)
+assert.equal(feedingStatus(caretaker,evening+hour).fed,1)
 assert(care(caretaker,0,'sleep',evening+23*hour))
 assert(care(caretaker,0,'play',evening+24*hour,'ball'))
 assert.equal(caretaker.supplies.ball,2)
+assert.equal(caretaker.coins,balance)
+assert.deepEqual(foodInventory(caretaker).map(row=>row.count),[2,0,0])
+assert.equal(foodReserveMs(caretaker),20*feedingPointMs)
 const full={scale:150,food:150,happy:150,energy:150,sleep:0,updated:evening}
 assert.equal(readPet(full,evening+24*hour).happy,75)
 assert.equal(readPet(full,evening+48*hour).energy,0)
 assert.equal(readPet(full,evening+48*hour).happy,0)
 assert(valid({...snapshot,active:caretaker.id,profiles:[caretaker]}))
-assert.equal(feedingPointMs*150,24*hour)
-assert.equal(petExpired(caretaker.pets[0],evening+72*hour),false)
-assert.equal(petExpired(caretaker.pets[0],evening+72*hour+1),true)
+const deadline=caretaker.pets[0].fedUntil
+assert.equal(petExpired(caretaker.pets[0],deadline+24*hour),false)
+assert.equal(petExpired(caretaker.pets[0],deadline+24*hour+1),true)
+assert(!care(caretaker,0,'food',deadline+24*hour+1,'apple'))
 caretaker.avatar={...caretaker.avatar,type:'pet',pet:0}
-assert.deepEqual(sweepPets(caretaker,evening+72*hour+1).removed,[0,1])
+assert.deepEqual(sweepPets(caretaker,deadline+24*hour+1).removed,[0,1])
 assert.equal(caretaker.avatar.type,'preset')
 const restored=profile('Migracja')
 restored.pets[0]={...full,food:0}
@@ -266,14 +275,15 @@ assert.equal(restored.pets[0].fedUntil,evening+48*hour)
 assert.equal(restored.pets[1].fedUntil,evening+60*hour)
 assert(!sweepPets(restored,evening+72*hour).changed)
 assert.deepEqual(sweepPets(restored,evening+72*hour+1).removed,[0])
-const rescue=profile('Powrót');rescue.coins=500
+const rescue=profile('Powrót');rescue.coins=60
 assert(buy(rescue,0,evening))
 assert(buySupply(rescue,'apple'))
-gradeAnswer(rescue,4,'natural',4,true,today(evening+24*hour),evening+24*hour)
-assert(!care(rescue,0,'food',evening+24*hour,'apple',15))
-assert(!care(rescue,0,'food',evening+24*hour,'apple',20))
-assert(care(rescue,0,'food',evening+24*hour,'apple',10))
-assert.equal(rescue.pets[0].fedUntil,evening+24*hour+96*60000)
+assert.equal(rescue.coins,0)
+assert(care(rescue,0,'food',evening+24*hour,'apple'))
+assert.equal(rescue.pets[0].fedUntil,evening+24*hour+5760000)
+assert.equal(rescue.coins,0)
+assert(!care(rescue,0,'food',evening+24*hour,'apple'))
+assert(!buySupply(rescue,'apple'))
 assert(valid({...snapshot,active:rescue.id,profiles:[rescue]}))
 const {verifyProfile}=await import('../dist/profile-lock.mjs')
 assert(await verifyProfile(caretaker,'12'))

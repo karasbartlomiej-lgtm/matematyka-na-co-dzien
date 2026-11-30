@@ -31,7 +31,6 @@ export const thresholds=[0,1,2,4,6,8,11]
 const dayFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'})
 export const today=now=>dayFormat.format(now)
 export const pointsForAnswer=(correct,l=4)=>correct?(l<=3?8:l===4?10:13):(l<=3?-4:l===4?-5:-7)
-export const feedingCost=15
 export const config=()=>({type:'preset',preset:0,face:0,hair:0,shirt:0,accessory:0,pet:0})
 export const profile=(name='Gracz')=>({id:crypto.randomUUID(),name,avatar:config(),grade:activeGrade,coins:0,food:0,supplies:{},toys:0,correct:0,stats:{},daily:{},pets:{}})
 export const initial=()=>{const p=profile();return {version:1,active:p.id,theme:'light',keepScreenAwake:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,profiles:[p]}}
@@ -68,7 +67,6 @@ export function gradeAnswer(p,g,id,l,ok,date=today(),now=Date.now()){
  p.coins+=pointsForAnswer(ok,l)
  if(!ok){d.streak=0;return}
  rows[l-1][1]++
- p.credits=[...recentCredits(p,now),now]
  p.correct++
  if(p.correct%7===0)p.toys++
  d.correct++
@@ -94,7 +92,10 @@ export function buy(p,i,now=Date.now()){
 const day=86400000
 export const feedingPointMs=576000
 export const hungerGraceMs=day
-const recentCredits=(p,now)=>(p.credits??[]).filter(t=>t>now-day&&t<=now)
+export const foodSupplies=supplies.filter(item=>item.action==='food'&&item.price)
+export const foodDuration=item=>item?.action==='food'&&item.price?item.price*feedingPointMs:0
+export const foodInventory=p=>foodSupplies.map(item=>({item,count:stock(p,item),duration:foodDuration(item)}))
+export const foodReserveMs=p=>foodInventory(p).reduce((sum,row)=>sum+row.count*row.duration,0)
 const foodDeadline=(pet,now)=>pet.fedUntil??Math.max(now,Math.round(pet.updated+pet.food*(pet.scale===150?1:1.5)*feedingPointMs))
 export const petExpired=(pet,now=Date.now())=>pet.fedUntil!==undefined&&now-pet.fedUntil>day
 export function sweepPets(p,now=Date.now()){
@@ -109,7 +110,7 @@ export function sweepPets(p,now=Date.now()){
 }
 export function feedingStatus(p,now=Date.now()){
  const pets=Object.values(p.pets).filter(pet=>!petExpired(pet,now))
- return {fed:pets.filter(pet=>foodDeadline(pet,now)>now).length,total:pets.length,available:recentCredits(p,now).length}
+ return {fed:pets.filter(pet=>foodDeadline(pet,now)>now).length,total:pets.length}
 }
 export function readPet(pet,now=Date.now()){
  const scale=pet.scale===150?1:1.5
@@ -121,7 +122,7 @@ export function readPet(pet,now=Date.now()){
   energy:woke?Math.max(0,150-75*(now-pet.sleep)/day):decayed(pet.energy,75),
   sleep:woke?0:pet.sleep,updated:now}
 }
-export function care(p,i,action,now=Date.now(),id=action==='food'?'meal':'rewardToy',points=feedingCost*10){
+export function care(p,i,action,now=Date.now(),id=action==='food'?'meal':'rewardToy'){
  if(!p.pets[i]||petExpired(p.pets[i],now))return false
  const date=today(now)
  const pet=readPet(p.pets[i],now,date)
@@ -131,11 +132,11 @@ export function care(p,i,action,now=Date.now(),id=action==='food'?'meal':'reward
  }
  if(action==='wake'&&pet.sleep){pet.sleep=0;pet.energy=Math.min(150,pet.energy+18)}
  else if(action==='food'){
-  const cost=points/10,credits=recentCredits(p,now)
-  if(!Number.isSafeInteger(cost)||cost<1||cost>credits.length)return false
-  const until=Math.max(now,pet.fedUntil)+points*feedingPointMs
+  const duration=foodDuration(item)
+  if(!duration)return false
+  const until=Math.max(now,pet.fedUntil)+duration
   if(!Number.isSafeInteger(until)||until>8640000000000000)return false
-  pet.fedAt=now;pet.fedUntil=until;p.credits=credits.slice(cost)
+  pet.fedAt=now;pet.fedUntil=until
   pet.food=Math.min(150,(until-now)/feedingPointMs)
   pet.happy=Math.min(150,pet.happy+1.5*item.happy)
  }

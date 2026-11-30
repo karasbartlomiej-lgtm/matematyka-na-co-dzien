@@ -1,7 +1,7 @@
 import {openSync,newToken} from './profile-sync.mjs'
 import { createFamilyVault, sealPassword, verifyProfile } from './profile-lock.mjs'
 import { grades, levels, exercise, matches, parse } from './math.mjs'
-import { supplies, stock, buySupply, getSupply, animals, groups, ranks, thresholds, profile, initial, record, progress, rank, dailyStats, dailySet, value, claim, claimed, gradeAnswer, buy, care, readPet, feedingCost, feedingStatus, feedingPointMs, hungerGraceMs, sweepPets, petExpired, pointsForAnswer, valid, today } from './game.mjs'
+import { supplies, stock, buySupply, getSupply, animals, groups, ranks, thresholds, profile, initial, record, progress, rank, dailyStats, dailySet, value, claim, claimed, gradeAnswer, buy, care, readPet, feedingStatus, foodDuration, foodInventory, foodReserveMs, hungerGraceMs, sweepPets, petExpired, pointsForAnswer, valid, today } from './game.mjs'
 
 import { createScreenWakeLock } from './wake-lock.mjs'
 
@@ -251,7 +251,7 @@ function result(){
  return '<section class="screen narrow panel result"><div class="symbol" aria-hidden="true">✓</div><h1>Trening ukończony!</h1><p>Dobra robota! Każde zadanie pomaga Ci ćwiczyć.</p><div class="score">'+session.good+'/'+session.done+'</div><p>Poprawne odpowiedzi</p><div class="row">'+coins+' <strong>'+signedPoints(score)+' pkt w tym treningu</strong></div><div class="actions">'+button('again','Nowy trening',{class:'primary'})+route('learn','Wróć do nauki')+'</div></section>'
 }
 const supplyEffects=item=>item.action==='food'
- ? 'Porcja do karmienia lub dokarmiania'+' · Szczęście +'+item.happy
+ ? 'Najedzenie +'+timeLeft(foodDuration(item))+' · Szczęście +'+1.5*item.happy
  : 'Szczęście +'+item.happy+' · Energia −'+item.energy
 const supplyIcon=item=>'<span class="supply-icon" aria-hidden="true">'+item.icon+'</span>'
 function accessoryShop(p){
@@ -269,21 +269,25 @@ function shop(p){
  return '<section class="screen"><div class="row spaced">'+head('Sklep ze zwierzętami','Kup towarzysza za monety zdobyte w treningu.')+balance(p)+'</div><div class="choice" aria-label="Kategorie zwierząt">'+route('inventory','Przedmioty dla zwierząt')+''+groups.map((n,i)=>button('group',n,{val:i,pressed:group===i,class:group===i?'selected':''})).join('')+'</div><div class="grid">'+animals.map(([name,price],i)=>Math.floor(i/6)!==group?'':'<article class="pet-card">'+animal(i,null,true)+'<h3>'+name+'</h3><div class="row">'+coins+' <strong>'+format(price)+'</strong></div>'+button('buy',p.pets[i]?'Kupione':p.coins<price?'Brakuje '+format(price-p.coins)+' monet':'Kup',{val:i,class:'primary',disabled:!!p.pets[i]||p.coins<price})+'</article>').join('')+'</div></section>'
 }
 const timeLeft=ms=>{
- const m=Math.max(0,Math.ceil(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60)
- return (d?d+' d. ':'')+(h?h+' godz. ':'')+m%60+' min'
+ const s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60)
+ return ((d?d+' d. ':'')+(h?h+' godz. ':'')+(m||(!d&&!h&&!s)?m+' min ':'')+(s%60?s%60+' sek.':'')).trim()
 }
 const localDate=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
+function foodWarehouse(p){
+ const rows=foodInventory(p),total=rows.reduce((sum,row)=>sum+row.count,0)
+ return '<section class="panel stack"><h2>Magazyn jedzenia</h2>'+rows.map(({item,count,duration})=>'<div class="row spaced"><strong>'+item.icon+' '+item.name+'</strong><span>'+format(count)+' szt.</span></div><small>1 szt. = '+timeLeft(duration)+' najedzenia</small>').join('')+
+ '<div class="row spaced"><strong>Łącznie: '+format(total)+' porcji</strong><span>'+timeLeft(foodReserveMs(p))+'</span></div><small>Łączny dodatkowy czas najedzenia z całego magazynu.</small>'+route('inventory','Kup jedzenie','primary')+'</section>'
+}
 function pets(p){
- const now=Date.now(),{fed,total,available}=feedingStatus(p,now),maxPoints=available*10
- return '<section class="screen">'+head('Moje zwierzęta')+route('inventory','Przedmioty dla zwierząt')+'<div class="panel stack"><div class="row spaced"><strong>Punkty karmienia: '+format(maxPoints)+'</strong><strong>Najedzone: '+fed+' / '+total+'</strong></div><p>Jedna niewykorzystana poprawna odpowiedź z ostatnich 24 godzin daje 10 punktów karmienia. Każde 10 pkt dodaje 1 godz. 36 min, 150 pkt dodaje 24 godziny. Zapas można przedłużać w dowolnej chwili. Karmienie zużywa jedną porcję ze sklepu. Po ponad 24 godzinach głodu zwierzę opuszcza hodowlę. Szczęście i energia: 48 godzin.</p><small>Zabawki: '+p.toys+' · Drzemka: 2 minuty.</small></div>'+(total?'<div class="grid">'+Object.entries(p.pets).filter(([,raw])=>!petExpired(raw,now)).map(([i,raw])=>{
- const pet=readPet(raw,now),fedNow=pet.fedUntil>now,points=Math.min(150,maxPoints)
+ const now=Date.now(),{fed,total}=feedingStatus(p,now)
+ return '<section class="screen stack">'+head('Moje zwierzęta')+foodWarehouse(p)+'<div class="panel stack"><strong>Najedzone: '+fed+' / '+total+'</strong><p>Kup jedzenie za punkty, a następnie karm lub dokarmiaj z magazynu bez dodatkowych opłat. Każde 10 pkt wydane na jedzenie daje 1 godz. 36 min, a 150 pkt daje 24 godziny. Zapas sumuje się bez limitu. Po ponad 24 godzinach głodu zwierzę opuszcza hodowlę.</p><small>Zabawki: '+p.toys+' · Drzemka: 2 minuty. Szczęście i energia: 48 godzin.</small></div>'+(total?'<div class="grid">'+Object.entries(p.pets).filter(([,raw])=>!petExpired(raw,now)).map(([i,raw])=>{
+ const pet=readPet(raw,now),fedNow=pet.fedUntil>now
  const meter=(label,n)=>'<div><div class="row"><small>'+label+'</small><small>'+Math.round(n)+' / 150 · '+Math.round(n/1.5)+'%</small></div>'+bar(n/1.5,label)+'</div>'
- const foodItems=supplies.filter(item=>item.action==='food'&&item.id!=='meal'&&stock(p,item)>0)
  return '<article class="pet-card">'+animal(+i,pet,true)+'<h3>'+animals[i][0]+(pet.sleep?' · śpi':'')+'</h3>'+
  '<div class="panel stack"><strong>'+(fedNow?'Najedzony jeszcze '+timeLeft(pet.fedUntil-now):'Głodny od '+timeLeft(now-pet.fedUntil))+'</strong><small>'+(fedNow?'Zapas do: '+localDate(pet.fedUntil):'Okres opieki kończy się: '+localDate(pet.fedUntil+hungerGraceMs))+'</small></div>'+
  '<div class="pet-bars">'+meter('Szczęście',pet.happy)+meter('Najedzenie',pet.food)+meter('Energia',pet.energy)+'</div>'+
- (foodItems.length?'<label class="form-row">Punkty karmienia (10 pkt = 96 min)<input id="feed-points-'+i+'" type="number" inputmode="numeric" min="10" max="'+Math.max(10,maxPoints)+'" step="10" value="'+Math.max(10,points)+'" '+(maxPoints<10?'disabled':'')+'></label><small>Dodatkowy czas: <span id="feed-preview-'+i+'">'+timeLeft(points*feedingPointMs)+'</span></small>':'<small>Brak jedzenia w zapasie.</small>')+
- '<div class="actions">'+supplies.filter(item=>item.id!=='meal'&&stock(p,item)>0).map(item=>button('care',item.action==='food'?(fedNow?'Dokarm · ':'Nakarm · ')+item.name:'Baw się · '+item.name,{val:i+':'+item.action+':'+item.id,disabled:item.action==='food'?maxPoints<10:!!pet.sleep||pet.happy>=150||pet.energy<45})).join('')+button('care',pet.sleep?'Obudź':'Połóż spać',{val:i+(pet.sleep?':wake':':sleep')})+'</div></article>'
+ '<div class="stack"><h4>Karmienie i dokarmianie</h4>'+foodInventory(p).map(({item,count,duration})=>button('care',item.icon+' '+(fedNow?'Dokarm':'Nakarm')+' · '+item.name+' ('+format(count)+' szt.) · +'+timeLeft(duration),{val:i+':food:'+item.id,disabled:count===0})).join('')+'</div>'+
+ '<div class="actions">'+supplies.filter(item=>item.action==='play'&&stock(p,item)>0).map(item=>button('care','Baw się · '+item.name,{val:i+':play:'+item.id,disabled:!!pet.sleep||pet.happy>=150||pet.energy<45})).join('')+button('care',pet.sleep?'Obudź':'Połóż spać',{val:i+(pet.sleep?':wake':':sleep')})+'</div></article>'
  }).join('')+'</div>':'<div class="panel empty stack"><h2>Nie masz teraz zwierząt</h2><p>W sklepie możesz wybrać nowego towarzysza.</p>'+route('shop','Przejdź do sklepu','primary')+'</div>')+'</section>'
 }
 function summaryStats(p){
@@ -307,7 +311,7 @@ function rankScreen(p){
  return '<section class="screen narrow">'+head('Moja ranga')+'<div class="rank-card"><h2>'+ranks[r.index]+'</h2><p>Opanowane kategorie we wszystkich klasach <b>'+r.total+'</b></p>'+(r.index<6?'<p>Do rangi '+ranks[r.index+1]+' potrzebujesz jeszcze '+(thresholds[r.index+1]-r.total)+' kategorii.</p>'+bar(Math.round(100*r.total/thresholds[r.index+1]),'Postęp do następnej rangi'):'<p>Zdobywasz najwyższą rangę!</p>')+'</div><div class="panel stack"><h3>Jak opanować kategorię?</h3><p>Na dostępnych poziomach rozwiąż co najmniej 12 zadań, podaj co najmniej 10 poprawnych odpowiedzi i utrzymaj skuteczność co najmniej 80%. Wyniki liczą się osobno dla każdej kategorii.</p></div>'+ranks.map((x,i)=>'<div class="panel row spaced"><strong>'+x+'</strong><small>'+thresholds[i]+' kategorii'+(r.index===i?' · Twoja ranga':'')+'</small></div>').join('')+'</section>'
 }
 function profileScreen(p){
- if(!draft)return '<section class="screen narrow">'+head('Profil')+'<div class="panel stack"><div class="row">'+avatar(p.avatar)+'<div><h2>'+esc(p.name)+'</h2><small>Klasa '+active().grade+'</small></div></div><div class="row spaced">'+balance(p)+'<strong>'+ranks[rank(p).index]+'</strong></div><p>Poprawne odpowiedzi do wykorzystania na karmienie: '+format(feedingStatus(p).available)+' · Zabawki '+p.toys+' · Zwierzęta '+Object.keys(p.pets).length+'</p><div class="actions">'+button('edit','Edytuj profil',{class:'primary'})+route('stats','Statystyki')+route('users','Zmień użytkownika')+route('settings','Ustawienia')+'</div></div></section>'
+ if(!draft)return '<section class="screen narrow">'+head('Profil')+'<div class="panel stack"><div class="row">'+avatar(p.avatar)+'<div><h2>'+esc(p.name)+'</h2><small>Klasa '+active().grade+'</small></div></div><div class="row spaced">'+balance(p)+'<strong>'+ranks[rank(p).index]+'</strong></div><p>Jedzenie w magazynie: '+format(foodInventory(p).reduce((sum,row)=>sum+row.count,0))+' porcji'+' · Zabawki '+p.toys+' · Zwierzęta '+Object.keys(p.pets).length+'</p><div class="actions">'+button('edit','Edytuj profil',{class:'primary'})+route('stats','Statystyki')+route('users','Zmień użytkownika')+route('settings','Ustawienia')+'</div></div></section>'
  const a=draft.avatar, select=(key,label,choices)=>'<label class="form-row">'+label+'<select data-avatar="'+key+'">'+choices.map((n,i)=>'<option value="'+i+'" '+(a[key]===i?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'
  return '<section class="screen narrow">'+head('Edytuj profil')+'<form class="panel stack" id="profile-form"><div id="avatar-live">'+avatar(a)+'</div><label class="form-row">Imię lub pseudonim<input id="profile-name" name="name" value="'+esc(draft.name)+'" maxlength="28" required></label><div class="choice">'+[['preset','Gotowy awatar'],['custom','Własna postać'],['pet','Moje zwierzę']].map(([id,label])=>button('avatar-type',label,{val:id,pressed:a.type===id,class:a.type===id?'selected':'',disabled:id==='pet'&&!Object.keys(p.pets).length})).join('')+'</div>'+
  (a.type==='preset'?'<div class="avatar-options">'+preset.map((x,i)=>button('preset',x,{val:i,pressed:a.preset===i,label:'Awatar '+(i+1),class:a.preset===i?'selected':''})).join('')+'</div>':a.type==='custom'?select('face','Twarz',['Jasna','Brzoskwiniowa','Karmelowa','Brązowa'])+select('hair','Fryzura',['Krótka','Długa','Kręcona','Grzywka'])+select('shirt','Ubranie',['Turkusowe','Niebieskie','Różowe','Pomarańczowe'])+select('accessory','Akcesoria',['Bez akcesoriów','Czapka','Okulary','Mucha']):'<div class="choice">'+Object.keys(p.pets).map(i=>button('pet-avatar',animals[i][0],{val:i,pressed:a.pet===+i,class:a.pet===+i?'selected':''})).join('')+'</div>')+'<div class="actions"><button class="primary" type="submit">Zapisz profil</button>'+route('profile','Anuluj')+'</div></form></section>'
@@ -440,11 +444,9 @@ const actions={
  },
  care:v=>{
   const [i,a,item]=v.split(':'), p=active(), pet=p.pets[i], toys=p.toys,inventory=p.supplies,credits=p.credits
-  const points=a==='food'?Number($('feed-points-'+i)?.value):undefined
-  if(a==='food'&&(!Number.isSafeInteger(points)||points<10||points%10||points>feedingStatus(p).available*10)){toast('Wybierz dostępną liczbę punktów, w wielokrotnościach 10.');return}
-  if(!care(p,+i,a,Date.now(),item,points)){render();return}
+  if(!care(p,+i,a,Date.now(),item)){render();return}
   if(!save()){p.pets[i]=pet;p.toys=toys;p.supplies=inventory;p.credits=credits;return}
-  animatePet(+i,a,{food:'Dodano '+timeLeft(points*feedingPointMs)+' zapasu jedzenia.',play:'Ale zabawa!',sleep:'Dobrej drzemki!',wake:'Pobudka!'}[a])
+  animatePet(+i,a,{food:'Dodano '+timeLeft(foodDuration(getSupply(item)))+' zapasu jedzenia.',play:'Ale zabawa!',sleep:'Dobrej drzemki!',wake:'Pobudka!'}[a])
  },
  claim:v=>{const p=active();if(claim(p,active().grade,v)){save();render();toast('Wyzwanie ukończone! Nagroda odebrana.',true)}},
  edit:()=>{draft=structuredClone({name:active().name,avatar:active().avatar});render()},
@@ -485,10 +487,6 @@ document.addEventListener('mousedown',e=>{if(e.target.closest('[data-action="key
 document.addEventListener('input',e=>{
  if(e.target.id==='answer'&&session&&!session.checked) session.input=e.target.value
  if(e.target.id==='profile-name'&&draft)draft.name=e.target.value
- if(e.target.id.startsWith('feed-points-')){
-  const preview=$('feed-preview-'+e.target.id.slice(12)),points=Number(e.target.value)
-  if(preview)preview.textContent=e.target.validity.valid&&points>=10?timeLeft(points*feedingPointMs):'—'
- }
 })
 document.addEventListener('submit',async e=>{
  if(e.target.id==='cloud-login'){

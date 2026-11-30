@@ -20,7 +20,7 @@ Na iPhonie otwórz stronę w Safari, wybierz **Udostępnij → Dodaj do ekranu p
 ## Nauka, zwierzęta i profile
 
 - Klasa 4 obejmuje system dziesiętny i porównywanie liczb naturalnych. Dostępne poziomy to Łatwy (+8/−4), Średni (+10/−5) i Trudny (+13/−7).
-- Karmienie wymaga jednej porcji ze sklepu i wybranej liczby niewykorzystanych poprawnych odpowiedzi z ostatnich 24 godzin. Jedna odpowiedź = 10 punktów karmienia = 96 minut; 150 pkt = 24 godziny. Czas sumuje się bez limitu gry. Za każde siedem poprawnych odpowiedzi profil otrzymuje zabawkę.
+- Punkty są pobierane tylko przy zakupie pokarmu. Karmienie zużywa jedną porcję z magazynu i nie wymaga dodatkowych odpowiedzi ani punktów. Jabłko (10 pkt) daje 1 godz. 36 min, chrupki (18 pkt) 2 godz. 52 min 48 sek., przysmaki (30 pkt) 4 godz. 48 min. 150 pkt = 24 godziny; czas sumuje się bez limitu gry. Magazyn pokazuje liczbę każdego pokarmu i łączny czas najedzenia; przyciski przy zwierzętach pokazują liczbę porcji i czas jednej porcji. Za każde siedem poprawnych odpowiedzi profil otrzymuje zabawkę.
 - Ustawienia → Link do logowania na drugim telefonie pozwala przenieść się na inne urządzenie. Otwórz prywatny link i podaj hasło. Przy pracy offline postępy zapisują się lokalnie. Konflikt wersji wymaga wyboru wersji po zachowaniu kopii.
 - Opcjonalna kopia haseł w ustawieniach wydaje osobny plik klucza rodzica i zbiera zaszyfrowane hasła przy kolejnych logowaniach na tym urządzeniu. Przechowuj klucz osobno od kopii. Odczyt wymaga obu plików (RSA-OAEP, SHA-256, szyfrogram zakodowany szesnastkowo).
 - Każdą z trzech nagród dziennych można odebrać raz na profil. Wyzwania i liczniki odświeżają się o północy w strefie Europe/Warsaw.
