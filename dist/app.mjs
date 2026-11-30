@@ -280,7 +280,7 @@ function foodWarehouse(p){
 }
 function pets(p){
  const now=Date.now(),{fed,total}=feedingStatus(p,now)
- return '<section class="screen stack">'+head('Moje zwierzęta')+foodWarehouse(p)+'<div class="panel stack"><strong>Najedzone: '+fed+' / '+total+'</strong><p>Kup jedzenie za punkty, a następnie karm lub dokarmiaj z magazynu bez dodatkowych opłat. Każde 10 pkt wydane na jedzenie daje 1 godz. 36 min, a 150 pkt daje 24 godziny. Zapas sumuje się bez limitu. Po ponad 24 godzinach głodu zwierzę opuszcza hodowlę.</p><small>Zabawki: '+p.toys+' · Drzemka: 2 minuty. Szczęście i energia: 48 godzin.</small></div>'+(total?'<div class="grid">'+Object.entries(p.pets).filter(([,raw])=>!petExpired(raw,now)).map(([i,raw])=>{
+ return '<section class="screen stack">'+head('Moje zwierzęta')+foodWarehouse(p)+'<div class="panel stack"><strong>Najedzone: '+fed+' / '+total+'</strong><p>Kup jedzenie za punkty, a następnie karm lub dokarmiaj z magazynu bez dodatkowych opłat. Każde 10 pkt wydane na jedzenie daje 1 godz. 36 min, a 150 pkt daje 24 godziny. Zapas sumuje się bez limitu. Po ponad 6 dniach (144 godzinach) głodu zwierzę opuszcza hodowlę.</p><small>Zabawki: '+p.toys+' · Drzemka: 2 minuty. Szczęście i energia: 48 godzin.</small></div>'+(total?'<div class="grid">'+Object.entries(p.pets).filter(([,raw])=>!petExpired(raw,now)).map(([i,raw])=>{
  const pet=readPet(raw,now),fedNow=pet.fedUntil>now
  const meter=(label,n)=>'<div><div class="row"><small>'+label+'</small><small>'+Math.round(n)+' / 150 · '+Math.round(n/1.5)+'%</small></div>'+bar(n/1.5,label)+'</div>'
  return '<article class="pet-card">'+animal(+i,pet,true)+'<h3>'+animals[i][0]+(pet.sleep?' · śpi':'')+'</h3>'+
