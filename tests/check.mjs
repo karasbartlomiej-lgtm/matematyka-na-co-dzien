@@ -1,5 +1,6 @@
 import {grade3Bank} from '../dist/grade3-bank.mjs'
 import assert from 'node:assert/strict'
+import {narniaBank,narniaSession,narniaMatches} from '../dist/narnia-bank.mjs'
 import {grades,activeGrade,activeTopics,exercise,matches,parse} from '../dist/math.mjs'
 import {buySupply,pointsForAnswer,animals, profile, gradeAnswer, record, rank, progress, dailySet, claim, buy, care, readPet, feedingStatus, migratePets, feedingPointMs, foodDuration, foodInventory, foodReserveMs, getSupply, valid, today} from '../dist/game.mjs'
 
@@ -22,7 +23,20 @@ function solvePlaceValue(prompt){
  return prompt.startsWith('Jaka cyfra')?digit:Number(String(digit)+'0'.repeat(offset))
 }
 assert.equal(activeGrade,4)
-assert.equal(activeTopics.length,12)
+assert.equal(activeTopics.length,13)
+assert.equal(activeTopics[0].id,'narnia')
+assert.equal(narniaBank.length,80)
+assert.equal(new Set(narniaBank.map(q=>q.prompt)).size,80)
+for(const [l,n] of [[0,80],[3,30],[4,30],[5,20]]){
+ const qs=narniaSession(l,80);assert.equal(qs.length,n);assert.equal(new Set(qs.map(q=>q.id)).size,n);
+ for(const [i,q] of qs.entries()){assert.equal(q.type,i%2?'open':'abc');assert(narniaMatches(q.answer,q));if(q.type==='abc'){assert.equal(new Set(q.options).size,3);assert(q.options.includes(q.answer));assert(!narniaMatches(q.options.find(x=>x!==q.answer),q))}else{assert(!/\\s/.test(q.answer));assert(!narniaMatches('nie wiem',q));for(const a of q.aliases)assert(narniaMatches(a,q))}}
+}
+assert(narniaMatches('asLAn',narniaBank.find(q=>q.answer==='Aslan')))
+assert(narniaMatches('Tumnnus',narniaBank.find(q=>q.answer==='Tumnus')))
+assert(narniaMatches('4',narniaBank.find(q=>q.answer==='Cztery')))
+assert(narniaMatches('lagodna',narniaBank.find(q=>q.answer==='Łagodna')))
+assert(!narniaMatches('Edmund',narniaBank.find(q=>q.answer==='Aslan')))
+for(const l of [3,4,5]){assert.equal(pointsForAnswer(true,l,'narnia'),10);assert.equal(pointsForAnswer(false,l,'narnia'),-5)}
 assert(activeTopics.some(topic=>topic.id==='placeValue'))
 assert.equal(parse('1 234 567 890'),1234567890)
 assert.equal(parse('1\u202f234\u202f567\u202f890'),1234567890)
@@ -154,6 +168,7 @@ assert.equal(parse('17:60'),null);
 
 let samples=0, variants=0
 for(let g=1;g<=8;g++)for(const {id} of grades[g])for(let l=3;l<=5;l++){
+ if(id==='narnia')continue
  variants++
  for(let i=0;i<80;i++){
   const q=exercise(id,g,l), answer=g===3?solveGrade3(q,id):id==='order'&&g===4&&l===4?solveOrder(q.prompt):solve(q),actual=parse(q.answer)

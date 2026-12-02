@@ -1,6 +1,7 @@
 import {openSync,newToken} from './profile-sync.mjs'
 import { createFamilyVault, sealPassword, verifyProfile } from './profile-lock.mjs'
 import { grades, levels, exercise, matches, parse } from './math.mjs'
+import { narniaSession, narniaMatches } from './narnia-bank.mjs'
 import { supplies, stock, buySupply, getSupply, animals, groups, ranks, thresholds, profile, initial, record, progress, rank, dailyStats, dailySet, value, claim, claimed, gradeAnswer, buy, care, readPet, feedingStatus, foodDuration, foodInventory, foodReserveMs, migratePets, pointsForAnswer, valid, today } from './game.mjs'
 
 import { createScreenWakeLock } from './wake-lock.mjs'
@@ -227,27 +228,38 @@ setInterval(()=>{if(!document.hidden&&page==='learn')void updateBoard()},30000)
 window.addEventListener('online',updateBoard)
 function learn(p){
  const r=rank(p)
- return '<div class="dashboard"><div class="stack"><section class="hero"><div class="hero-art" aria-hidden="true"><img src="./logo.svg" alt=""><span>+</span><span>✦</span></div><div class="kicker">Trening matematyczny · Klasa '+p.grade+'</div><h1 class="hero-title">Cześć, '+esc(p.name)+'!</h1><p>Rozwiązuj zadania, zbieraj monety i odkrywaj zwierzęta.</p></section>'+leaderboard()+'<div class="mobile-status"><span>'+ranks[r.index]+'</span>'+route('challenges',icon('challenges')+' Wyzwania dnia')+'</div><div>'+route('users',icon('users')+' Zmień użytkownika')+'</div><section class="stack"><h2>Wybierz klasę</h2><div class="grade-list">'+grades.slice(1).map((_,i)=>button('grade',i+1,{val:i+1,pressed:p.grade===i+1,class:p.grade===i+1?'primary':'',label:'Klasa '+(i+1)})).join('')+'</div></section><section><div class="section-top"><h2>Kategorie matematyczne</h2><small>Klasa '+active().grade+'</small></div><div class="topics">'+grades[active().grade].map(c=>{
+ return '<div class="dashboard"><div class="stack"><section class="hero"><div class="hero-art" aria-hidden="true"><img src="./logo.svg" alt=""><span>+</span><span>✦</span></div><div class="kicker">Trening matematyczny · Klasa '+p.grade+'</div><h1 class="hero-title">Cześć, '+esc(p.name)+'!</h1><p>Rozwiązuj zadania, zbieraj monety i odkrywaj zwierzęta.</p></section>'+leaderboard()+'<div class="mobile-status"><span>'+ranks[r.index]+'</span>'+route('challenges',icon('challenges')+' Wyzwania dnia')+'</div><div>'+route('users',icon('users')+' Zmień użytkownika')+'</div><section class="stack"><h2>Wybierz klasę</h2><div class="grade-list">'+grades.slice(1).map((_,i)=>button('grade',i+1,{val:i+1,pressed:p.grade===i+1,class:p.grade===i+1?'primary':'',label:'Klasa '+(i+1)})).join('')+'</div></section><section><div class="section-top"><h2>Kategorie nauki</h2><small>Klasa '+active().grade+'</small></div><div class="topics">'+grades[active().grade].map(c=>{
   const percent=progress(record(p,active().grade,c.id))
   return button('topic','<span class="symbol" aria-hidden="true">'+c.icon+'</span><strong>'+c.name+'</strong><span class="topic-meta"><small>'+percent+'%</small>'+bar(percent,c.name)+'</span>'+icon('next'),{val:c.id,class:'topic'})
  }).join('')+'</div></section></div><aside class="stack"><section class="panel"><div class="section-top"><h2>Wyzwania dnia</h2>'+icon('challenges')+'</div>'+challengeCards(p,true)+route('challenges','Zobacz wyzwania','wide')+'</section><section class="rank-card"><div class="kicker">Twoja ranga</div><h3>'+ranks[r.index]+'</h3><p>'+r.total+' opanowanych kategorii</p>'+route('rank','Zobacz rangi')+'</section></aside></div>'
 }
 function setup(){
- return '<div class="screen narrow">'+head(chosen.name,'Klasa '+active().grade+' · '+signedPoints(pointsForAnswer(true,level))+' pkt za poprawną, '+signedPoints(pointsForAnswer(false,level))+' pkt za błędną odpowiedź')+'<div class="panel stack"><fieldset><legend>Poziom trudności</legend><div class="choice">'+levels.map((x,i)=>button('level','<span class="stars">'+('★'.repeat(i+1))+'</span>'+x,{val:i+3,class:'level '+(level===i+3?'selected':''),pressed:level===i+3})).join('')+'</div></fieldset><fieldset><legend>Liczba zadań</legend><div class="choice">'+[5,10,15,20,30,50,0].map(n=>button('limit',n||'Bez limitu',{val:n,class:limit===n?'selected':'',pressed:limit===n})).join('')+'</div></fieldset></div><div class="actions">'+button('start','Rozpocznij trening',{class:'primary'})+route('learn','Wróć do kategorii')+'</div></div>'
+ if(chosen.id==='narnia'){
+  const max=level===5?20:level===0?80:30, sizes=[10,20,30,40,80].filter(n=>n<=max);if(!sizes.includes(limit))limit=10;
+  return '<div class="screen narrow">'+head(chosen.name,'Klasa 4 · Lew, czarownica i stara szafa · +10 / −5 pkt')+'<div class="panel stack"><fieldset><legend>Poziom trudności</legend><div class="choice">'+[0,3,4,5].map(l=>button('level',l===0?'Cała lektura':levels[l-3],{val:l,pressed:level===l,class:level===l?'selected':''})).join('')+'</div></fieldset><fieldset><legend>Liczba pytań</legend><div class="choice">'+sizes.map(n=>button('limit',n,{val:n,pressed:limit===n,class:limit===n?'selected':''})).join('')+'</div></fieldset><p>Na zmianę ABC i jedno słowo. Bez powtórzeń w teście.</p></div><div class="actions">'+button('start','Rozpocznij test',{class:'primary'})+route('learn','Wróć do kategorii')+'</div></div>'
+ }
+ return '<div class="screen narrow">'+head(chosen.name,'Klasa '+active().grade+' · '+signedPoints(pointsForAnswer(true,level,chosen?.id))+' pkt za poprawną, '+signedPoints(pointsForAnswer(false,level,chosen?.id))+' pkt za błędną odpowiedź')+'<div class="panel stack"><fieldset><legend>Poziom trudności</legend><div class="choice">'+levels.map((x,i)=>button('level','<span class="stars">'+('★'.repeat(i+1))+'</span>'+x,{val:i+3,class:'level '+(level===i+3?'selected':''),pressed:level===i+3})).join('')+'</div></fieldset><fieldset><legend>Liczba zadań</legend><div class="choice">'+[5,10,15,20,30,50,0].map(n=>button('limit',n||'Bez limitu',{val:n,class:limit===n?'selected':'',pressed:limit===n})).join('')+'</div></fieldset></div><div class="actions">'+button('start','Rozpocznij trening',{class:'primary'})+route('learn','Wróć do kategorii')+'</div></div>'
 }
 function exerciseClock(q){
  if(!q.clock)return '';
  const {h,m}=q.clock, point=(n,r)=>[100+Math.sin(n*Math.PI/6)*r,100-Math.cos(n*Math.PI/6)*r], hand=(n,r,w)=>{const [x,y]=point(n,r);return '<line x1="100" y1="100" x2="'+x+'" y2="'+y+'" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round"/>'};
  return '<svg viewBox="0 0 200 200" width="210" height="210" role="img" aria-label="Zegar wskazówkowy" style="display:block;max-width:100%;margin:12px auto"><circle cx="100" cy="100" r="94" fill="none" stroke="currentColor" stroke-width="3"/>'+Array.from({length:60},(_,i)=>{const a=point(i/5,89),b=point(i/5,i%5===0?82:86);return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="currentColor" stroke-width="'+(i%5===0?2:1)+'"/>'}).join('')+Array.from({length:12},(_,i)=>{const n=i+1,[x,y]=point(n,69);return '<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="15" fill="currentColor">'+n+'</text>'}).join('')+hand(h+m/60,43,7)+hand(m/5,65,4)+'<circle cx="100" cy="100" r="4" fill="currentColor"/></svg>';
 }
+function narniaScreen(){
+ const s=session,q=s.question;
+ const input=q.type==='abc'?'<div class="stack" role="group" aria-label="Wybierz odpowiedź">'+q.options.map((o,i)=>button('narnia-choice',String.fromCharCode(65+i)+'. '+esc(o),{val:i,pressed:s.input===o,disabled:s.checked,class:s.input===o?'selected':''})).join('')+'</div>':'<label class="form-row">Wpisz jeden wyraz<input class="answer" id="answer" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="40" value="'+esc(s.input)+'" '+(s.checked?'readonly':'')+'></label>';
+ const feedback=s.checked?'<div class="feedback '+(s.ok?'':'error')+'" role="status"><strong>'+(s.ok?'Poprawnie! +10 pkt':'Nie tym razem. −5 pkt')+'</strong><p>Prawidłowa odpowiedź: '+esc(q.answer)+'</p></div>':'';
+ return '<section class="screen narrow"><div class="row spaced"><h2>Opowieści z Narnii</h2><span class="badge">Pytanie '+(s.done+(s.checked?0:1))+' / '+s.limit+'</span></div><form id="answer-form" class="panel stack"><small>'+(q.type==='abc'?'Pytanie ABC':'Pytanie otwarte')+'</small><div class="question">'+esc(q.prompt)+'</div>'+input+feedback+'<div class="actions"><button type="submit" class="primary" '+(s.checked?'disabled':'')+'>Sprawdź</button>'+button('next',s.done===s.limit?'Zobacz podsumowanie':'Następne pytanie',{disabled:!s.checked,class:s.checked?'primary':''})+'</div></form>'+button('finish','Zakończ test')+'</section>'
+}
 function taskScreen(){
+ if(chosen.id==='narnia')return narniaScreen();
  const s=session,q=s.question, comparison=/^[<=>]$/.test(q.answer)
  const keys=comparison?['<','=','>','⌫']:/^\d{2}:\d{2}$/.test(q.answer)?['1','2','3','⌫','4','5','6',':','7','8','9','0']:['1','2','3','⌫','4','5','6','−','7','8','9','/','0',',']
- const feedback=s.checked?'<div class="feedback '+(s.ok?'':'error')+'" role="status">'+(s.ok?'<strong>Świetnie! '+signedPoints(pointsForAnswer(true,level))+' pkt</strong>':'<strong>Spróbujmy to razem rozwiązać. '+signedPoints(pointsForAnswer(false,level))+' pkt</strong><ol>'+q.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p>Prawidłowy wynik <strong>'+esc(q.answer)+'</strong></p>')+'</div>':''
+ const feedback=s.checked?'<div class="feedback '+(s.ok?'':'error')+'" role="status">'+(s.ok?'<strong>Świetnie! '+signedPoints(pointsForAnswer(true,level,chosen?.id))+' pkt</strong>':'<strong>Spróbujmy to razem rozwiązać. '+signedPoints(pointsForAnswer(false,level,chosen?.id))+' pkt</strong><ol>'+q.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><p>Prawidłowy wynik <strong>'+esc(q.answer)+'</strong></p>')+'</div>':''
  return '<section class="screen narrow"><div class="row spaced"><h2>'+chosen.name+'</h2><span class="badge">Zadanie '+(s.done+(s.checked?0:1))+(s.limit?' / '+s.limit:'')+'</span></div><form id="answer-form" class="panel stack"><div class="question">'+esc(q.prompt)+exerciseClock(q)+'</div><label class="form-row">Twoja odpowiedź<input class="answer" id="answer" type="text" inputmode="none" autocomplete="off" spellcheck="false" maxlength="32" value="'+esc(s.input)+'" '+(s.checked?'readonly':'')+'></label><div class="keypad" aria-label="Klawiatura zadania">'+keys.map(k=>button('key',esc(k),{val:k,disabled:s.checked,label:k==='⌫'?'Usuń znak':undefined})).join('')+'</div>'+feedback+'<div class="actions"><button type="submit" class="primary" '+(s.checked?'disabled':'')+'>Sprawdź</button>'+button('next',s.limit&&s.done===s.limit?'Zobacz podsumowanie':'Następne zadanie',{disabled:!s.checked,class:s.checked?'primary':''})+'</div></form>'+button('finish','Zakończ trening')+'</section>'
 }
 function result(){
- const score=session.good*pointsForAnswer(true,level)+(session.done-session.good)*pointsForAnswer(false,level)
+ const score=session.good*pointsForAnswer(true,level,chosen?.id)+(session.done-session.good)*pointsForAnswer(false,level,chosen?.id)
  return '<section class="screen narrow panel result"><div class="symbol" aria-hidden="true">✓</div><h1>Trening ukończony!</h1><p>Dobra robota! Każde zadanie pomaga Ci ćwiczyć.</p><div class="score">'+session.good+'/'+session.done+'</div><p>Poprawne odpowiedzi</p><div class="row">'+coins+' <strong>'+signedPoints(score)+' pkt w tym treningu</strong></div><div class="actions">'+button('again','Nowy trening',{class:'primary'})+route('learn','Wróć do nauki')+'</div></section>'
 }
 const supplyEffects=item=>item.action==='food'
@@ -358,28 +370,33 @@ function confirmAction(message,action){
 }
 function check(){
  if(!session||page!=='task'||session.checked)return
- if(parse(session.input)===null){toast('Wpisz poprawnie zapisaną odpowiedź.');$('answer').focus();return}
+ if(chosen.id==='narnia'? !session.input.trim():parse(session.input)===null){toast('Wpisz poprawnie zapisaną odpowiedź.');$('answer')?.focus();return}
  const p=active(),oldRank=rank(p).index
  session.checked=true
- session.ok=matches(session.input,session.question.answer)
+ session.ok=chosen.id==='narnia'?narniaMatches(session.input,session.question):matches(session.input,session.question.answer)
  session.done++
  if(session.ok)session.good++
- gradeAnswer(p,session.grade,chosen.id,level,session.ok)
+ gradeAnswer(p,session.grade,chosen.id,chosen.id==='narnia'?session.question.level:level,session.ok)
  const stored=save()
  render()
  if(session.ok&&stored){
   const newRank=rank(p).index
-  toast(newRank>oldRank?'Nowa ranga! '+ranks[newRank]:signedPoints(pointsForAnswer(true,level))+' pkt',true)
+  toast(newRank>oldRank?'Nowa ranga! '+ranks[newRank]:signedPoints(pointsForAnswer(true,level,chosen?.id))+' pkt',true)
  }
  $('main').querySelector('[data-action="next"]').focus()
 }
 function start(){
+ if(chosen.id==='narnia'){
+  const questions=narniaSession(level,limit);
+  session={grade:4,limit:questions.length,questions,question:questions[0],done:0,good:0,input:'',checked:false};page='task';render(true);return;
+ }
  session={grade:active().grade,limit,question:exercise(chosen.id,active().grade,level),done:0,good:0,input:'',checked:false}
  page='task';render(true)
 }
 function next(){
  if(!session.checked)return
  if(session.limit&&session.done>=session.limit){page='result';render(true);return}
+ if(chosen.id==='narnia'){session.question=session.questions[session.done];session.checked=false;session.input='';render(true);return}
  const old=session.question.prompt+'|'+session.question.answer
  for(let i=0;i<8;i++){
   session.question=exercise(chosen.id,session.grade,level)
@@ -431,8 +448,9 @@ const actions={
  accent:v=>{if(Object.hasOwn(palettes,v)){state.accent=v;save();render()}},
 
  go:v=>go(v),menu:()=>$('menu').showModal(),'close-menu':()=>$('menu').close(),
- topic:v=>{const topic=grades[active().grade].find(c=>c.id===v);if(topic){chosen=topic;page='setup';render(true)}},
+ topic:v=>{const topic=grades[active().grade].find(c=>c.id===v);if(topic){if(topic.id==='narnia'){level=0;limit=10}else if(chosen?.id==='narnia'){level=4;limit=10}chosen=topic;page='setup';render(true)}},
  level:v=>{level=+v;render()},limit:v=>{limit=+v;render()},start,next,
+ 'narnia-choice':v=>{if(session&&!session.checked&&session.question.type==='abc'){session.input=session.question.options[+v];render()}},
  finish:()=>{page='result';render(true)},again:()=>{page='setup';render(true)},key:useKey,
  group:v=>{group=+v;render()},
  buy:v=>{if(buy(active(),+v)){save();animatePet(+v,'buy','Kupiono: '+animals[v][0]+'!')}},
@@ -582,7 +600,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('keydown',e=>{
  if(page!=='task'||$('menu').open||$('confirm').open||e.ctrlKey||e.metaKey||e.altKey)return
  if(session.checked&&e.key==='Enter'&&e.target===$('answer')){e.preventDefault();next();return}
- if(session.checked||e.target===$('answer'))return
+ if(session.checked||chosen?.id==='narnia'||e.target===$('answer'))return
  if(/^[\d,./+\-<=>]$/.test(e.key)||e.key==='Backspace'){
   e.preventDefault();const field=$('answer');field.focus();field.setSelectionRange(field.value.length,field.value.length)
   useKey(e.key==='Backspace'?'⌫':e.key)

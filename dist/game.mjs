@@ -30,7 +30,7 @@ export const ranks=['🌱 Początkujący','🥉 Uczeń matematyki','🥈 Specjal
 export const thresholds=[0,1,2,4,6,8,11]
 const dayFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'})
 export const today=now=>dayFormat.format(now)
-export const pointsForAnswer=(correct,l=4)=>correct?(l<=3?8:l===4?10:13):(l<=3?-4:l===4?-5:-7)
+export const pointsForAnswer=(correct,l=4,id)=>id==='narnia'?(correct?10:-5):correct?(l<=3?8:l===4?10:13):(l<=3?-4:l===4?-5:-7)
 export const config=()=>({type:'preset',preset:0,face:0,hair:0,shirt:0,accessory:0,pet:0})
 export const profile=(name='Gracz')=>({id:crypto.randomUUID(),name,avatar:config(),grade:activeGrade,coins:0,food:0,supplies:{},toys:0,correct:0,stats:{},daily:{},pets:{}})
 export const initial=()=>{const p=profile();return {version:1,active:p.id,theme:'light',keepScreenAwake:false,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,profiles:[p]}}
@@ -64,7 +64,7 @@ export function gradeAnswer(p,g,id,l,ok,date=today(),now=Date.now()){
  const d=dailyStats(p,g,date)
  p.daily[date+':'+g]=d
  d.any++
- p.coins+=pointsForAnswer(ok,l)
+ p.coins+=pointsForAnswer(ok,l,id)
  if(!ok){d.streak=0;return}
  rows[l-1][1]++
  p.correct++

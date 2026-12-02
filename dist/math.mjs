@@ -1,8 +1,9 @@
 import { grade3Exercise } from './grade3-bank.mjs'
+import { narniaSession } from './narnia-bank.mjs'
 const c=(id,name,icon)=>({id,name,icon})
 const topics=Object.fromEntries([
-c('unknown','Zadania z niewiadomą','□'),c('time','Jednostki czasu','◷'),c('add','Dodawanie','+'),c('sub','Odejmowanie','−'),c('compare','Porównywanie liczb','≶'),c('count','Liczenie przedmiotów','●'),c('word','Zadania tekstowe','?'),c('mul','Mnożenie','×'),c('div','Dzielenie','÷'),c('clock','Zegar','◷'),c('money','Pieniądze','zł'),c('measure','Jednostki miary','↔'),c('geo','Geometria','△'),c('order','Kolejność działań','( )'),c('frac','Ułamki zwykłe','½'),c('dec','Ułamki dziesiętne','0,1'),c('rules','Podzielność liczb','÷'),c('area','Pola i obwody','□'),c('signed','Liczby dodatnie i ujemne','±'),c('expr','Wyrażenia algebraiczne','2x'),c('pct','Procenty','%'),c('volume','Bryły i objętości','▧'),c('power','Potęgi','x²'),c('root','Pierwiastki','√'),c('eq','Równania','x='),c('pyth','Twierdzenie Pitagorasa','△'),c('prob','Prawdopodobieństwo','⅙'),c('stat','Statystyka','▥'),c('exam','Trening egzaminacyjny','✓'),c('natural','Liczby naturalne','≶'),c('placeValue','System dziesiętny','10ⁿ')].map(x=>[x.id,x]))
-export const grades=[null,'add sub compare count word','add sub mul div clock money word','mul div add sub measure geo compare order unknown clock time word','natural placeValue add sub mul div order frac dec geo measure word','order frac dec rules area geo word','signed frac dec expr pct area volume','pct power root eq expr geo','eq power root pyth volume prob stat exam'].map(x=>x?.split(' ').map(id=>topics[id]))
+c('narnia','Lektury – Opowieści z Narnii','📚'),c('unknown','Zadania z niewiadomą','□'),c('time','Jednostki czasu','◷'),c('add','Dodawanie','+'),c('sub','Odejmowanie','−'),c('compare','Porównywanie liczb','≶'),c('count','Liczenie przedmiotów','●'),c('word','Zadania tekstowe','?'),c('mul','Mnożenie','×'),c('div','Dzielenie','÷'),c('clock','Zegar','◷'),c('money','Pieniądze','zł'),c('measure','Jednostki miary','↔'),c('geo','Geometria','△'),c('order','Kolejność działań','( )'),c('frac','Ułamki zwykłe','½'),c('dec','Ułamki dziesiętne','0,1'),c('rules','Podzielność liczb','÷'),c('area','Pola i obwody','□'),c('signed','Liczby dodatnie i ujemne','±'),c('expr','Wyrażenia algebraiczne','2x'),c('pct','Procenty','%'),c('volume','Bryły i objętości','▧'),c('power','Potęgi','x²'),c('root','Pierwiastki','√'),c('eq','Równania','x='),c('pyth','Twierdzenie Pitagorasa','△'),c('prob','Prawdopodobieństwo','⅙'),c('stat','Statystyka','▥'),c('exam','Trening egzaminacyjny','✓'),c('natural','Liczby naturalne','≶'),c('placeValue','System dziesiętny','10ⁿ')].map(x=>[x.id,x]))
+export const grades=[null,'add sub compare count word','add sub mul div clock money word','mul div add sub measure geo compare order unknown clock time word','narnia natural placeValue add sub mul div order frac dec geo measure word','order frac dec rules area geo word','signed frac dec expr pct area volume','pct power root eq expr geo','eq power root pyth volume prob stat exam'].map(x=>x?.split(' ').map(id=>topics[id]))
 export const activeGrade=4
 export const activeTopics=grades[activeGrade]
 export const levels=['Łatwy','Średni','Trudny']
@@ -108,6 +109,7 @@ function orderMedium(){
  }
 }
 export function exercise(id,g,l){
+ if(id==='narnia'&&g===4)return narniaSession(l,2)[Math.floor(Math.random()*2)]
  if(g===3&&(id!=='mul'||Math.random()<0.75)){const imported=grade3Exercise(id,l);if(imported)return imported}
  if(id==='placeValue'&&g===activeGrade)return decimalSystem(l)
  if(id==='order'&&g===4&&l===4)return orderMedium()
