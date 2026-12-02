@@ -91,25 +91,21 @@ export function buy(p,i,now=Date.now()){
 }
 const day=86400000
 export const feedingPointMs=576000
-export const hungerGraceMs=6*day
 export const foodSupplies=supplies.filter(item=>item.action==='food'&&item.price)
 export const foodDuration=item=>item?.action==='food'&&item.price?item.price*feedingPointMs:0
 export const foodInventory=p=>foodSupplies.map(item=>({item,count:stock(p,item),duration:foodDuration(item)}))
 export const foodReserveMs=p=>foodInventory(p).reduce((sum,row)=>sum+row.count*row.duration,0)
 const foodDeadline=(pet,now)=>pet.fedUntil??Math.max(now,Math.round(pet.updated+pet.food*(pet.scale===150?1:1.5)*feedingPointMs))
-export const petExpired=(pet,now=Date.now())=>pet.fedUntil!==undefined&&now-pet.fedUntil>hungerGraceMs
-export function sweepPets(p,now=Date.now()){
- const removed=[]
+export function migratePets(p,now=Date.now()){
  let changed=false
  for(const [i,pet] of Object.entries(p.pets)){
   if(pet.fedUntil===undefined){p.pets[i]=readPet(pet,now);changed=true}
-  else if(petExpired(pet,now)){delete p.pets[i];removed.push(Number(i));changed=true}
  }
  if(p.avatar.type==='pet'&&!p.pets[p.avatar.pet]){p.avatar={...p.avatar,type:'preset'};changed=true}
- return {changed,removed}
+ return {changed}
 }
 export function feedingStatus(p,now=Date.now()){
- const pets=Object.values(p.pets).filter(pet=>!petExpired(pet,now))
+ const pets=Object.values(p.pets)
  return {fed:pets.filter(pet=>foodDeadline(pet,now)>now).length,total:pets.length}
 }
 export function readPet(pet,now=Date.now()){
@@ -123,7 +119,7 @@ export function readPet(pet,now=Date.now()){
   sleep:woke?0:pet.sleep,updated:now}
 }
 export function care(p,i,action,now=Date.now(),id=action==='food'?'meal':'rewardToy'){
- if(!p.pets[i]||petExpired(p.pets[i],now))return false
+ if(!p.pets[i])return false
  const date=today(now)
  const pet=readPet(p.pets[i],now,date)
  const item=getSupply(id)

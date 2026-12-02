@@ -1,7 +1,7 @@
 import {openSync,newToken} from './profile-sync.mjs'
 import { createFamilyVault, sealPassword, verifyProfile } from './profile-lock.mjs'
 import { grades, levels, exercise, matches, parse } from './math.mjs'
-import { supplies, stock, buySupply, getSupply, animals, groups, ranks, thresholds, profile, initial, record, progress, rank, dailyStats, dailySet, value, claim, claimed, gradeAnswer, buy, care, readPet, feedingStatus, foodDuration, foodInventory, foodReserveMs, hungerGraceMs, sweepPets, petExpired, pointsForAnswer, valid, today } from './game.mjs'
+import { supplies, stock, buySupply, getSupply, animals, groups, ranks, thresholds, profile, initial, record, progress, rank, dailyStats, dailySet, value, claim, claimed, gradeAnswer, buy, care, readPet, feedingStatus, foodDuration, foodInventory, foodReserveMs, migratePets, pointsForAnswer, valid, today } from './game.mjs'
 
 import { createScreenWakeLock } from './wake-lock.mjs'
 
@@ -185,7 +185,7 @@ function challengeCards(p,compact){
 const boardUrl='https://matematyka-profile-rodzinne.karas-bartlomiej.chatgpt.site/ranking'
 let boardRows=null, boardOpen=false, boardMessage='',boardBusy=false,boardAgain=false
 const published=new Map()
-const boardEntry=p=>JSON.stringify({name:p.name,pets:Object.entries(p.pets).filter(([,pet])=>!petExpired(pet)).map(([i])=>Number(i)).sort((a,b)=>a-b)})
+const boardEntry=p=>JSON.stringify({name:p.name,pets:Object.keys(p.pets).map(Number).sort((a,b)=>a-b)})
 try{boardRows=JSON.parse(localStorage.getItem('ostatni-ranking')||'null')}catch{}
 async function boardAuth(p){
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ranking/v1/'+p.id+'/'+p.lock.digest))
@@ -280,11 +280,11 @@ function foodWarehouse(p){
 }
 function pets(p){
  const now=Date.now(),{fed,total}=feedingStatus(p,now)
- return '<section class="screen stack">'+head('Moje zwierzęta')+foodWarehouse(p)+'<div class="panel stack"><strong>Najedzone: '+fed+' / '+total+'</strong><p>Kup jedzenie za punkty, a następnie karm lub dokarmiaj z magazynu bez dodatkowych opłat. Każde 10 pkt wydane na jedzenie daje 1 godz. 36 min, a 150 pkt daje 24 godziny. Zapas sumuje się bez limitu. Po ponad 6 dniach (144 godzinach) głodu zwierzę opuszcza hodowlę.</p><small>Zabawki: '+p.toys+' · Drzemka: 2 minuty. Szczęście i energia: 48 godzin.</small></div>'+(total?'<div class="grid">'+Object.entries(p.pets).filter(([,raw])=>!petExpired(raw,now)).map(([i,raw])=>{
+ return '<section class="screen stack">'+head('Moje zwierzęta')+foodWarehouse(p)+'<div class="panel stack"><strong>Najedzone: '+fed+' / '+total+'</strong><p>Kup jedzenie za punkty, a następnie karm lub dokarmiaj z magazynu bez dodatkowych opłat. Każde 10 pkt wydane na jedzenie daje 1 godz. 36 min, a 150 pkt daje 24 godziny. Zapas sumuje się bez limitu. Zwierzęta pozostają w hodowli niezależnie od czasu bez jedzenia. Możesz je nakarmić w każdej chwili.</p><small>Zabawki: '+p.toys+' · Drzemka: 2 minuty. Szczęście i energia: 48 godzin.</small></div>'+(total?'<div class="grid">'+Object.entries(p.pets).map(([i,raw])=>{
  const pet=readPet(raw,now),fedNow=pet.fedUntil>now
  const meter=(label,n)=>'<div><div class="row"><small>'+label+'</small><small>'+Math.round(n)+' / 150 · '+Math.round(n/1.5)+'%</small></div>'+bar(n/1.5,label)+'</div>'
  return '<article class="pet-card">'+animal(+i,pet,true)+'<h3>'+animals[i][0]+(pet.sleep?' · śpi':'')+'</h3>'+
- '<div class="panel stack"><strong>'+(fedNow?'Najedzony jeszcze '+timeLeft(pet.fedUntil-now):'Głodny od '+timeLeft(now-pet.fedUntil))+'</strong><small>'+(fedNow?'Zapas do: '+localDate(pet.fedUntil):'Okres opieki kończy się: '+localDate(pet.fedUntil+hungerGraceMs))+'</small></div>'+
+ '<div class="panel stack"><strong>'+(fedNow?'Najedzony jeszcze '+timeLeft(pet.fedUntil-now):'Głodny od '+timeLeft(now-pet.fedUntil))+'</strong><small>'+(fedNow?'Zapas do: '+localDate(pet.fedUntil):'Możesz nakarmić w dowolnym momencie.')+'</small></div>'+
  '<div class="pet-bars">'+meter('Szczęście',pet.happy)+meter('Najedzenie',pet.food)+meter('Energia',pet.energy)+'</div>'+
  '<div class="stack"><h4>Karmienie i dokarmianie</h4>'+foodInventory(p).map(({item,count,duration})=>button('care',item.icon+' '+(fedNow?'Dokarm':'Nakarm')+' · '+item.name+' ('+format(count)+' szt.) · +'+timeLeft(duration),{val:i+':food:'+item.id,disabled:count===0})).join('')+'</div>'+
  '<div class="actions">'+supplies.filter(item=>item.action==='play'&&stock(p,item)>0).map(item=>button('care','Baw się · '+item.name,{val:i+':play:'+item.id,disabled:!!pet.sleep||pet.happy>=150||pet.energy<45})).join('')+button('care',pet.sleep?'Obudź':'Połóż spać',{val:i+(pet.sleep?':wake':':sleep')})+'</div></article>'
@@ -325,7 +325,7 @@ function settings(){
 function refreshPets(){
  const p=active()
  if(!p||unlocked!==p.id)return false
- const result=sweepPets(p)
+ const result=migratePets(p)
  if(!result.changed)return false
  if(draft?.avatar.type==='pet'&&!p.pets[draft.avatar.pet])draft.avatar.type='preset'
  save()
