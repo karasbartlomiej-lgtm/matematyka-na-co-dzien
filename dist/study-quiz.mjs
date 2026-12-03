@@ -1,0 +1,2583 @@
+import {curriculum} from './study.mjs'
+export const questionBank={
+ "math": {
+  "1": [
+   {
+    "prompt": "Ile przedmiotów jest w zbiorze: jabłko, gruszka, śliwka?",
+    "answers": [
+     "3"
+    ]
+   },
+   {
+    "prompt": "Ile to 3 + 2?",
+    "answers": [
+     "5"
+    ]
+   },
+   {
+    "prompt": "Ile to 7 − 3?",
+    "answers": [
+     "4"
+    ]
+   },
+   {
+    "prompt": "Który znak wstawisz: 8 ... 3?",
+    "answers": [
+     ">"
+    ]
+   },
+   {
+    "prompt": "Zosia ma 2 kredki i dostaje 4. Ile ma teraz?",
+    "answers": [
+     "6"
+    ]
+   },
+   {
+    "prompt": "Jaka liczba następuje po 19?",
+    "answers": [
+     "20"
+    ]
+   },
+   {
+    "prompt": "Ile jedności ma liczba 14?",
+    "answers": [
+     "4"
+    ]
+   },
+   {
+    "prompt": "Ile boków ma trójkąt?",
+    "answers": [
+     "3"
+    ]
+   },
+   {
+    "prompt": "Ile dni ma tydzień?",
+    "answers": [
+     "7"
+    ]
+   },
+   {
+    "prompt": "Ile groszy ma złotówka?",
+    "answers": [
+     "100"
+    ]
+   }
+  ],
+  "2": [
+   {
+    "prompt": "Ile to 27 + 5?",
+    "answers": [
+     "32"
+    ]
+   },
+   {
+    "prompt": "Ile to 40 − 8?",
+    "answers": [
+     "32"
+    ]
+   },
+   {
+    "prompt": "Ile to 3 × 4?",
+    "answers": [
+     "12"
+    ]
+   },
+   {
+    "prompt": "Ile to 12 : 3?",
+    "answers": [
+     "4"
+    ]
+   },
+   {
+    "prompt": "Ile minut ma godzina?",
+    "answers": [
+     "60"
+    ]
+   },
+   {
+    "prompt": "Ile złotych dają dwie monety po 5 zł?",
+    "answers": [
+     "10"
+    ]
+   },
+   {
+    "prompt": "Ola ma 8 jabłek, oddaje 3. Ile zostaje?",
+    "answers": [
+     "5"
+    ]
+   },
+   {
+    "prompt": "Ile dziesiątek jest w 83?",
+    "answers": [
+     "8"
+    ]
+   },
+   {
+    "prompt": "Ile centymetrów ma metr?",
+    "answers": [
+     "100"
+    ]
+   },
+   {
+    "prompt": "Ile boków ma kwadrat?",
+    "answers": [
+     "4"
+    ]
+   }
+  ],
+  "3": [
+   {
+    "prompt": "Ile to 7 × 8?",
+    "answers": [
+     "56"
+    ]
+   },
+   {
+    "prompt": "Ile to 56 : 8?",
+    "answers": [
+     "7"
+    ]
+   },
+   {
+    "prompt": "Ile to 125 + 36?",
+    "answers": [
+     "161"
+    ]
+   },
+   {
+    "prompt": "Ile gramów ma kilogram?",
+    "answers": [
+     "1000"
+    ]
+   },
+   {
+    "prompt": "Ile kątów prostych ma prostokąt?",
+    "answers": [
+     "4"
+    ]
+   },
+   {
+    "prompt": "Która liczba jest większa: 398 czy 389?",
+    "answers": [
+     "398"
+    ]
+   },
+   {
+    "prompt": "Ile to 2 + 3 × 4?",
+    "answers": [
+     "14"
+    ]
+   },
+   {
+    "prompt": "Jaka liczba spełnia x + 7 = 12?",
+    "answers": [
+     "5"
+    ]
+   },
+   {
+    "prompt": "Ile minut ma kwadrans?",
+    "answers": [
+     "15"
+    ]
+   },
+   {
+    "prompt": "W 6 pudełkach po 4 piłki jest ile piłek?",
+    "answers": [
+     "24"
+    ]
+   }
+  ],
+  "4": [
+   {
+    "prompt": "Jaka jest najmniejsza liczba naturalna w przyjętej tu konwencji?",
+    "answers": [
+     "0"
+    ]
+   },
+   {
+    "prompt": "Ile razy większą wartość ma pozycja cyfry o jedno miejsce w lewo?",
+    "answers": [
+     "10"
+    ]
+   },
+   {
+    "prompt": "Ile to 200 − 75?",
+    "answers": [
+     "125"
+    ]
+   },
+   {
+    "prompt": "Ile to 96 : 12?",
+    "answers": [
+     "8"
+    ]
+   },
+   {
+    "prompt": "Ile to (2 + 3) × 4?",
+    "answers": [
+     "20"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się liczba nad kreską ułamkową?",
+    "answers": [
+     "licznik"
+    ]
+   },
+   {
+    "prompt": "Zapisz pięć dziesiątych jako ułamek dziesiętny.",
+    "answers": [
+     "0,5"
+    ]
+   },
+   {
+    "prompt": "Ile stopni ma kąt prosty?",
+    "answers": [
+     "90"
+    ]
+   },
+   {
+    "prompt": "Ile metrów ma kilometr?",
+    "answers": [
+     "1000"
+    ]
+   },
+   {
+    "prompt": "Cztery bilety po 9 zł kosztują ile złotych?",
+    "answers": [
+     "36"
+    ]
+   }
+  ],
+  "5": [
+   {
+    "prompt": "Ile to 6 + 2 × 4?",
+    "answers": [
+     "14"
+    ]
+   },
+   {
+    "prompt": "Ile to 2/7 + 3/7?",
+    "answers": [
+     "5/7"
+    ]
+   },
+   {
+    "prompt": "Zapisz 1/4 dziesiętnie.",
+    "answers": [
+     "0,25"
+    ]
+   },
+   {
+    "prompt": "Jaka jest ostatnia cyfra najmniejszej dwucyfrowej liczby podzielnej przez 2?",
+    "answers": [
+     "0"
+    ]
+   },
+   {
+    "prompt": "Ile cm² ma prostokąt o bokach 3 i 8 cm?",
+    "answers": [
+     "24"
+    ]
+   },
+   {
+    "prompt": "Ile stopni ma suma kątów trójkąta?",
+    "answers": [
+     "180"
+    ]
+   },
+   {
+    "prompt": "Trzy zeszyty po 4 zł i ołówek za 2 zł kosztują ile?",
+    "answers": [
+     "14"
+    ]
+   },
+   {
+    "prompt": "Ile dodatnich dzielników ma liczba pierwsza?",
+    "answers": [
+     "2"
+    ]
+   },
+   {
+    "prompt": "Ile cm w rzeczywistości oznacza 1 cm w skali 1:100?",
+    "answers": [
+     "100"
+    ]
+   },
+   {
+    "prompt": "Zamień 2 i 1/2 na ułamek niewłaściwy.",
+    "answers": [
+     "5/2"
+    ]
+   }
+  ],
+  "6": [
+   {
+    "prompt": "Ile to −3 + 5?",
+    "answers": [
+     "2"
+    ]
+   },
+   {
+    "prompt": "Ile to 1/2 : 1/4?",
+    "answers": [
+     "2"
+    ]
+   },
+   {
+    "prompt": "Ile to 1,2 + 0,35?",
+    "answers": [
+     "1,55"
+    ]
+   },
+   {
+    "prompt": "Uprość 3x + 2x.",
+    "answers": [
+     "5x"
+    ]
+   },
+   {
+    "prompt": "Ile to 25% z 80?",
+    "answers": [
+     "20"
+    ]
+   },
+   {
+    "prompt": "Oblicz pole trójkąta o podstawie 8 i wysokości 5.",
+    "answers": [
+     "20"
+    ]
+   },
+   {
+    "prompt": "Oblicz objętość prostopadłościanu 2 × 3 × 4.",
+    "answers": [
+     "24"
+    ]
+   },
+   {
+    "prompt": "Jeżeli 2 kg kosztują 12 zł, ile kosztują 4 kg?",
+    "answers": [
+     "24"
+    ]
+   },
+   {
+    "prompt": "Jaka jest suma liczb przeciwnych?",
+    "answers": [
+     "0"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się wykres używający prostokątnych słupków?",
+    "answers": [
+     "słupkowy",
+     "wykres słupkowy"
+    ]
+   }
+  ],
+  "7": [
+   {
+    "prompt": "Ile to 10% z 80?",
+    "answers": [
+     "8"
+    ]
+   },
+   {
+    "prompt": "Ile to 2³?",
+    "answers": [
+     "8"
+    ]
+   },
+   {
+    "prompt": "Ile wynosi √49?",
+    "answers": [
+     "7"
+    ]
+   },
+   {
+    "prompt": "Rozwiąż x + 8 = 15.",
+    "answers": [
+     "7"
+    ]
+   },
+   {
+    "prompt": "Rozwiń 2(x + 3).",
+    "answers": [
+     "2x+6",
+     "2x + 6",
+     "6+2x"
+    ]
+   },
+   {
+    "prompt": "Jakie miary mają kąty wierzchołkowe: równe czy różne?",
+    "answers": [
+     "równe"
+    ]
+   },
+   {
+    "prompt": "Przy proporcjonalności prostej y = 3x, ile wynosi y dla x = 4?",
+    "answers": [
+     "12"
+    ]
+   },
+   {
+    "prompt": "Jaka jest rzędna punktu (2,3)?",
+    "answers": [
+     "3"
+    ]
+   },
+   {
+    "prompt": "Jakie są kąty przy podstawie trójkąta równoramiennego?",
+    "answers": [
+     "równe"
+    ]
+   },
+   {
+    "prompt": "Ile wynosi wykładnik w zapisie 3000 = 3 × 10 do potęgi n?",
+    "answers": [
+     "3"
+    ]
+   }
+  ],
+  "8": [
+   {
+    "prompt": "Rozwiąż 2x = 10.",
+    "answers": [
+     "5"
+    ]
+   },
+   {
+    "prompt": "Jaki wykładnik ma iloczyn 2³ × 2⁴?",
+    "answers": [
+     "7"
+    ]
+   },
+   {
+    "prompt": "Ile wynosi √81?",
+    "answers": [
+     "9"
+    ]
+   },
+   {
+    "prompt": "Przyprostokątne mają długości 3 i 4. Jaka jest przeciwprostokątna?",
+    "answers": [
+     "5"
+    ]
+   },
+   {
+    "prompt": "Pole podstawy graniastosłupa to 6, wysokość 4. Ile wynosi objętość?",
+    "answers": [
+     "24"
+    ]
+   },
+   {
+    "prompt": "W woreczku są 2 czerwone i 3 niebieskie kule. Jakie jest prawdopodobieństwo czerwonej?",
+    "answers": [
+     "2/5",
+     "0,4",
+     "40%"
+    ]
+   },
+   {
+    "prompt": "Oblicz średnią liczb 2, 4, 6.",
+    "answers": [
+     "4"
+    ]
+   },
+   {
+    "prompt": "Ile cm to 2,5 m?",
+    "answers": [
+     "250"
+    ]
+   },
+   {
+    "prompt": "Punkt (3,2) odbijamy względem osi y. Jaka jest nowa odcięta?",
+    "answers": [
+     "-3",
+     "−3"
+    ]
+   },
+   {
+    "prompt": "Jaka jest odległość punktów (2,5) i (7,5)?",
+    "answers": [
+     "5"
+    ]
+   }
+  ]
+ },
+ "pol": {
+  "1": [
+   {
+    "prompt": "Co porządkuje litery od A do Z?",
+    "answers": [
+     "alfabet"
+    ]
+   },
+   {
+    "prompt": "Co słyszymy, gdy wymawiamy wyraz: literę czy głoskę?",
+    "answers": [
+     "głoskę",
+     "głoska"
+    ]
+   },
+   {
+    "prompt": "Ile sylab ma słowo mama?",
+    "answers": [
+     "2",
+     "dwie"
+    ]
+   },
+   {
+    "prompt": "Czy a to samogłoska czy spółgłoska?",
+    "answers": [
+     "samogłoska"
+    ]
+   },
+   {
+    "prompt": "Ile wyrazów ma zdanie Kot śpi.?",
+    "answers": [
+     "2",
+     "dwa"
+    ]
+   },
+   {
+    "prompt": "Jaką literą zaczynamy zdanie?",
+    "answers": [
+     "wielką",
+     "wielka",
+     "dużą",
+     "duża"
+    ]
+   },
+   {
+    "prompt": "Kasia czyta książkę. Co czyta Kasia?",
+    "answers": [
+     "książkę",
+     "książka"
+    ]
+   },
+   {
+    "prompt": "Co oddziela wyrazy podczas pisania?",
+    "answers": [
+     "odstępy",
+     "spacje",
+     "odstęp",
+     "spacja"
+    ]
+   },
+   {
+    "prompt": "Który wyraz rymuje się z kot: płot czy pies?",
+    "answers": [
+     "płot"
+    ]
+   },
+   {
+    "prompt": "Czy w opisie obrazka należy podać, co robi postać?",
+    "answers": [
+     "tak"
+    ]
+   }
+  ],
+  "2": [
+   {
+    "prompt": "Który wyraz jest wcześniej w alfabecie: dom czy kot?",
+    "answers": [
+     "dom"
+    ]
+   },
+   {
+    "prompt": "Ile głosek oznacza dwuznak sz?",
+    "answers": [
+     "1",
+     "jedną",
+     "jedna"
+    ]
+   },
+   {
+    "prompt": "Jaką częścią mowy jest słowo pies?",
+    "answers": [
+     "rzeczownik"
+    ]
+   },
+   {
+    "prompt": "Jaką częścią mowy jest słowo biegnie?",
+    "answers": [
+     "czasownik"
+    ]
+   },
+   {
+    "prompt": "Jaką częścią mowy jest słowo zielony?",
+    "answers": [
+     "przymiotnik"
+    ]
+   },
+   {
+    "prompt": "Jaki znak kończy zdanie pytające?",
+    "answers": [
+     "znak zapytania",
+     "?"
+    ]
+   },
+   {
+    "prompt": "Na jaką literę wymienia się ó w parze stół – stoły?",
+    "answers": [
+     "o"
+    ]
+   },
+   {
+    "prompt": "Na jaką literę wymienia się rz w parze morze – morski?",
+    "answers": [
+     "r"
+    ]
+   },
+   {
+    "prompt": "Czy opis przedmiotu powinien uwzględniać jego wygląd?",
+    "answers": [
+     "tak"
+    ]
+   },
+   {
+    "prompt": "Ania ma niebieską torbę. Jaki kolor ma torba?",
+    "answers": [
+     "niebieski",
+     "niebieską"
+    ]
+   }
+  ],
+  "3": [
+   {
+    "prompt": "Jaki rodzaj ma rzeczownik książka?",
+    "answers": [
+     "żeński"
+    ]
+   },
+   {
+    "prompt": "W jakim czasie jest czasownik czytałem?",
+    "answers": [
+     "przeszłym",
+     "przeszły"
+    ]
+   },
+   {
+    "prompt": "Który wyraz jest przymiotnikiem: wysoki, dom?",
+    "answers": [
+     "wysoki"
+    ]
+   },
+   {
+    "prompt": "Jaki znak kończy zwykłe zdanie oznajmujące?",
+    "answers": [
+     "kropka",
+     "."
+    ]
+   },
+   {
+    "prompt": "Który wyraz należy do rodziny las: leśnik czy laska?",
+    "answers": [
+     "leśnik"
+    ]
+   },
+   {
+    "prompt": "Na jaką literę wymienia się ó w parze wóz – wozy?",
+    "answers": [
+     "o"
+    ]
+   },
+   {
+    "prompt": "Na jaki dwuznak wymienia się ch w parze mucha – musze?",
+    "answers": [
+     "sz"
+    ]
+   },
+   {
+    "prompt": "Co w opowiadaniu oznacza chronologia?",
+    "answers": [
+     "kolejność wydarzeń",
+     "porządek czasowy"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się imię umieszczone na końcu listu?",
+    "answers": [
+     "podpis"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się najważniejsza postać w utworze?",
+    "answers": [
+     "bohater główny",
+     "postać główna",
+     "główny bohater"
+    ]
+   }
+  ],
+  "4": [
+   {
+    "prompt": "Kto jako pierwszy z rodzeństwa trafił do Narnii przez szafę?",
+    "answers": [
+     "Łucja",
+     "Lucja"
+    ]
+   },
+   {
+    "prompt": "Który przypadek odpowiada na pytania kto? co?",
+    "answers": [
+     "mianownik"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się forma czasownika czytać?",
+    "answers": [
+     "bezokolicznik"
+    ]
+   },
+   {
+    "prompt": "Jaki stopień przymiotnika to wyraz wyższy?",
+    "answers": [
+     "wyższy"
+    ]
+   },
+   {
+    "prompt": "Jaką częścią mowy jest szybko?",
+    "answers": [
+     "przysłówek"
+    ]
+   },
+   {
+    "prompt": "Czy wyrażenie Piękny dzień! zawiera osobową formę czasownika?",
+    "answers": [
+     "nie"
+    ]
+   },
+   {
+    "prompt": "Na co wymienia się ó w słowie stół?",
+    "answers": [
+     "o"
+    ]
+   },
+   {
+    "prompt": "Który gatunek zwykle zawiera magiczne wydarzenia: baśń czy reportaż?",
+    "answers": [
+     "baśń"
+    ]
+   },
+   {
+    "prompt": "Czy odwaga jest cechą wyglądu czy charakteru?",
+    "answers": [
+     "charakteru",
+     "charakter"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się rozmowa co najmniej dwóch osób?",
+    "answers": [
+     "dialog"
+    ]
+   }
+  ],
+  "5": [
+   {
+    "prompt": "Jaką częścią mowy jest on?",
+    "answers": [
+     "zaimek"
+    ]
+   },
+   {
+    "prompt": "Który przypadek odpowiada na pytanie kogo? czego?",
+    "answers": [
+     "dopełniacz"
+    ]
+   },
+   {
+    "prompt": "W zdaniu Ola czyta książkę, które słowo jest orzeczeniem?",
+    "answers": [
+     "czyta"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się zdanie z dwoma orzeczeniami: pojedyncze czy złożone?",
+    "answers": [
+     "złożone"
+    ]
+   },
+   {
+    "prompt": "Jaki znak oddziela elementy wyliczenia?",
+    "answers": [
+     "przecinek",
+     ","
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się opowieść o dawnych bogach i powstaniu świata?",
+    "answers": [
+     "mit"
+    ]
+   },
+   {
+    "prompt": "Jaki środek stylistyczny występuje w zwrocie biały jak śnieg?",
+    "answers": [
+     "porównanie"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się powód działania postaci?",
+    "answers": [
+     "motyw",
+     "motywacja"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się moment największego napięcia opowiadania?",
+    "answers": [
+     "punkt kulminacyjny",
+     "kulminacja"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się wypowiedź relacjonująca prawdziwe wydarzenie?",
+    "answers": [
+     "sprawozdanie",
+     "relacja"
+    ]
+   }
+  ],
+  "6": [
+   {
+    "prompt": "Jaką częścią mowy jest słowo oraz?",
+    "answers": [
+     "spójnik"
+    ]
+   },
+   {
+    "prompt": "Która część zdania uzupełnia znaczenie orzeczenia?",
+    "answers": [
+     "dopełnienie"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się zdanie zależne od innego zdania?",
+    "answers": [
+     "podrzędne",
+     "zdanie podrzędne"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się wyraz utworzony od innego wyrazu?",
+    "answers": [
+     "pochodny",
+     "wyraz pochodny"
+    ]
+   },
+   {
+    "prompt": "Jak nazywają się wyrazy o przeciwnym znaczeniu?",
+    "answers": [
+     "antonimy"
+    ]
+   },
+   {
+    "prompt": "Jaki znak stawiamy zwykle przed ale?",
+    "answers": [
+     "przecinek",
+     ","
+    ]
+   },
+   {
+    "prompt": "Który rodzaj literacki zawiera narrację?",
+    "answers": [
+     "epika"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się nadawanie rzeczom cech ludzkich?",
+    "answers": [
+     "personifikacja",
+     "uosobienie"
+    ]
+   },
+   {
+    "prompt": "Czym najlepiej uzasadnić cechę bohatera: przykładem zachowania czy kolorem okładki?",
+    "answers": [
+     "przykładem zachowania",
+     "przykładem"
+    ]
+   },
+   {
+    "prompt": "Co wspiera tezę w rozprawce?",
+    "answers": [
+     "argument",
+     "argumenty"
+    ]
+   }
+  ],
+  "7": [
+   {
+    "prompt": "Czy głoska b jest dźwięczna czy bezdźwięczna?",
+    "answers": [
+     "dźwięczna"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się element tworzący wyraz pochodny?",
+    "answers": [
+     "formant"
+    ]
+   },
+   {
+    "prompt": "Jakimi znakami wyodrębnia się imiesłowowy równoważnik zdania?",
+    "answers": [
+     "przecinkami",
+     "przecinki"
+    ]
+   },
+   {
+    "prompt": "Jaki imiesłów występuje w wyrażeniu biegnący chłopiec?",
+    "answers": [
+     "przymiotnikowy",
+     "przymiotnikowy czynny",
+     "czynny"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się utrwalone połączenie wyrazów o przenośnym znaczeniu?",
+    "answers": [
+     "frazeologizm",
+     "związek frazeologiczny"
+    ]
+   },
+   {
+    "prompt": "Który rodzaj literacki jest przeznaczony m.in. na scenę?",
+    "answers": [
+     "dramat"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się powracający element utworu?",
+    "answers": [
+     "motyw"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się przenośnia?",
+    "answers": [
+     "metafora"
+    ]
+   },
+   {
+    "prompt": "Czym uzasadnia się tezę?",
+    "answers": [
+     "argumentami",
+     "argumentem",
+     "argumenty"
+    ]
+   },
+   {
+    "prompt": "Do kogo powinien być dostosowany język przemówienia?",
+    "answers": [
+     "odbiorców",
+     "odbiorcy",
+     "słuchaczy"
+    ]
+   }
+  ],
+  "8": [
+   {
+    "prompt": "Co oznacza główna myśl utworu: przesłanie czy tytuł?",
+    "answers": [
+     "przesłanie"
+    ]
+   },
+   {
+    "prompt": "Jaki motyw występuje w historii wędrówki bohatera?",
+    "answers": [
+     "podróży",
+     "podróż",
+     "wędrówki",
+     "wędrówka"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się osoba mówiąca w wierszu?",
+    "answers": [
+     "podmiot liryczny"
+    ]
+   },
+   {
+    "prompt": "Jaka strona czasownika występuje w zdaniu List został napisany?",
+    "answers": [
+     "bierna",
+     "strona bierna"
+    ]
+   },
+   {
+    "prompt": "Jaki znak często oddziela zdania składowe?",
+    "answers": [
+     "przecinek",
+     ","
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się wyraz o kilku znaczeniach?",
+    "answers": [
+     "wieloznaczny",
+     "wyraz wieloznaczny"
+    ]
+   },
+   {
+    "prompt": "Co w rozprawce wynika z argumentacji?",
+    "answers": [
+     "wniosek",
+     "wnioski"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się uporządkowany ciąg zdarzeń w opowiadaniu?",
+    "answers": [
+     "fabuła"
+    ]
+   },
+   {
+    "prompt": "Które pytanie dotyczy miejsca wydarzenia: gdzie czy kiedy?",
+    "answers": [
+     "gdzie"
+    ]
+   },
+   {
+    "prompt": "Czy odpowiedź egzaminacyjna powinna odnosić się do polecenia?",
+    "answers": [
+     "tak"
+    ]
+   }
+  ]
+ },
+ "nature": {
+  "1": [
+   {
+    "prompt": "Jaka pora roku następuje po zimie?",
+    "answers": [
+     "wiosna"
+    ]
+   },
+   {
+    "prompt": "Czym mierzymy temperaturę?",
+    "answers": [
+     "termometrem",
+     "termometr"
+    ]
+   },
+   {
+    "prompt": "Jaka część rośliny pobiera wodę z gleby?",
+    "answers": [
+     "korzeń",
+     "korzenie"
+    ]
+   },
+   {
+    "prompt": "Co zwierzę musi pić?",
+    "answers": [
+     "wodę",
+     "woda"
+    ]
+   },
+   {
+    "prompt": "Gdzie rośnie wiele drzew razem?",
+    "answers": [
+     "las",
+     "w lesie"
+    ]
+   },
+   {
+    "prompt": "Jakim narządem widzimy?",
+    "answers": [
+     "oczy",
+     "oczami",
+     "oko"
+    ]
+   },
+   {
+    "prompt": "Który narząd odbiera dźwięki?",
+    "answers": [
+     "ucho",
+     "uszy"
+    ]
+   },
+   {
+    "prompt": "Co warto umyć przed jedzeniem?",
+    "answers": [
+     "ręce",
+     "dłonie"
+    ]
+   },
+   {
+    "prompt": "Co w postaci płynu jest niezbędne organizmom?",
+    "answers": [
+     "woda",
+     "wodę"
+    ]
+   },
+   {
+    "prompt": "Czy należy przestrzegać zasad ruchu drogowego?",
+    "answers": [
+     "tak"
+    ]
+   }
+  ],
+  "2": [
+   {
+    "prompt": "Jaki opad składa się z kropli wody?",
+    "answers": [
+     "deszcz"
+    ]
+   },
+   {
+    "prompt": "Z czego może wyrosnąć roślina?",
+    "answers": [
+     "nasiona",
+     "nasiono",
+     "z nasiona"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się główna zdrewniała część drzewa?",
+    "answers": [
+     "pień"
+    ]
+   },
+   {
+    "prompt": "Jakie zwierzę leśne gromadzi orzechy?",
+    "answers": [
+     "wiewiórka"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się sezonowe przemieszczanie się ptaków?",
+    "answers": [
+     "migracja",
+     "wędrówka",
+     "odlot"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się przenoszenie pyłku między kwiatami?",
+    "answers": [
+     "zapylanie",
+     "zapylenie"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się woda w stanie stałym?",
+    "answers": [
+     "lód"
+    ]
+   },
+   {
+    "prompt": "Co robi człowiek nocą, aby odpocząć?",
+    "answers": [
+     "śpi",
+     "sen"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się rozdzielanie odpadów według rodzaju?",
+    "answers": [
+     "segregacja",
+     "segregowanie"
+    ]
+   },
+   {
+    "prompt": "W jakim kierunku w przybliżeniu wschodzi Słońce?",
+    "answers": [
+     "wschód",
+     "wschodzie",
+     "na wschodzie"
+    ]
+   }
+  ],
+  "3": [
+   {
+    "prompt": "Jak nazywa się układ organizmów wraz z ich środowiskiem?",
+    "answers": [
+     "ekosystem"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się warstwa niskich roślin w lesie?",
+    "answers": [
+     "runo",
+     "runo leśne"
+    ]
+   },
+   {
+    "prompt": "Jak nazywamy grupę roślin obejmującą pszenicę i żyto?",
+    "answers": [
+     "zboża"
+    ]
+   },
+   {
+    "prompt": "Co u wielu ssaków ogranicza utratę ciepła?",
+    "answers": [
+     "futro",
+     "sierść"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się przechodzenie wody w parę?",
+    "answers": [
+     "parowanie"
+    ]
+   },
+   {
+    "prompt": "Powietrze jest mieszaniną czego?",
+    "answers": [
+     "gazów",
+     "gazy"
+    ]
+   },
+   {
+    "prompt": "Co wyjaśnia symbole na mapie?",
+    "answers": [
+     "legenda"
+    ]
+   },
+   {
+    "prompt": "Czy krajobraz może być przekształcony przez człowieka?",
+    "answers": [
+     "tak"
+    ]
+   },
+   {
+    "prompt": "Który narząd pompuje krew?",
+    "answers": [
+     "serce"
+    ]
+   },
+   {
+    "prompt": "Czy ograniczenie odpadów pomaga środowisku?",
+    "answers": [
+     "tak"
+    ]
+   }
+  ],
+  "4": [
+   {
+    "prompt": "Jak nazywa się uważne przyglądanie się zjawiskom?",
+    "answers": [
+     "obserwacja"
+    ]
+   },
+   {
+    "prompt": "Co pokazuje stosunek odległości na mapie do rzeczywistej?",
+    "answers": [
+     "skala"
+    ]
+   },
+   {
+    "prompt": "Jakie urządzenie wykorzystuje igłę magnetyczną do wskazywania kierunków?",
+    "answers": [
+     "kompas"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się ruch powietrza?",
+    "answers": [
+     "wiatr"
+    ]
+   },
+   {
+    "prompt": "Czy woda paruje także poniżej temperatury wrzenia?",
+    "answers": [
+     "tak"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się otoczenie, w którym żyje organizm?",
+    "answers": [
+     "środowisko",
+     "siedlisko"
+    ]
+   },
+   {
+    "prompt": "Który narząd umożliwia wymianę gazową podczas oddychania?",
+    "answers": [
+     "płuca",
+     "płuco"
+    ]
+   },
+   {
+    "prompt": "Do kogo należy zwrócić się w razie zagrożenia?",
+    "answers": [
+     "zaufanej osoby dorosłej",
+     "dorosłego",
+     "osoby dorosłej"
+    ]
+   },
+   {
+    "prompt": "Czy most jest elementem naturalnym czy stworzonym przez człowieka?",
+    "answers": [
+     "stworzonym przez człowieka",
+     "stworzony przez człowieka",
+     "sztucznym",
+     "antropogenicznym"
+    ]
+   },
+   {
+    "prompt": "Który zasób oszczędzasz, zakręcając kran?",
+    "answers": [
+     "wodę",
+     "woda"
+    ]
+   }
+  ]
+ },
+ "chem": {
+  "7": [
+   {
+    "prompt": "Jaką wielkość otrzymujemy, dzieląc masę przez objętość?",
+    "answers": [
+     "gęstość"
+    ]
+   },
+   {
+    "prompt": "Ile co najmniej składników ma mieszanina?",
+    "answers": [
+     "2",
+     "dwa"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się podstawowa jednostka pierwiastka chemicznego?",
+    "answers": [
+     "atom"
+    ]
+   },
+   {
+    "prompt": "Jakie cząstki wyznaczają liczbę atomową?",
+    "answers": [
+     "protony",
+     "protonów"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się wiązanie oparte na współdzieleniu elektronów?",
+    "answers": [
+     "kowalencyjne",
+     "wiązanie kowalencyjne"
+    ]
+   },
+   {
+    "prompt": "Jaki związek ma wzór H₂O?",
+    "answers": [
+     "woda"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się proces, w którym powstają nowe substancje?",
+    "answers": [
+     "reakcja chemiczna",
+     "reakcja"
+    ]
+   },
+   {
+    "prompt": "Co zachowuje stałą wartość w zamkniętym układzie podczas reakcji?",
+    "answers": [
+     "masa",
+     "całkowita masa"
+    ]
+   },
+   {
+    "prompt": "Jaki gaz stanowi około jednej piątej objętości powietrza?",
+    "answers": [
+     "tlen"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się roztwór o równomiernie rozmieszczonych składnikach?",
+    "answers": [
+     "jednorodny",
+     "roztwór jednorodny"
+    ]
+   }
+  ],
+  "8": [
+   {
+    "prompt": "Odczyn roztworu o pH 3 jest jaki?",
+    "answers": [
+     "kwasowy",
+     "kwaśny"
+    ]
+   },
+   {
+    "prompt": "Odczyn wodnego roztworu zasady o pH 10 jest jaki?",
+    "answers": [
+     "zasadowy"
+    ]
+   },
+   {
+    "prompt": "Jakiego typu związkami są sole: jonowymi czy metalami?",
+    "answers": [
+     "jonowymi",
+     "jonowe"
+    ]
+   },
+   {
+    "prompt": "Co zmienia barwę zależnie od odczynu?",
+    "answers": [
+     "wskaźnik",
+     "wskaźnik pH"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się typowa reakcja kwasu z zasadą dająca sól i wodę?",
+    "answers": [
+     "zobojętnianie",
+     "neutralizacja",
+     "reakcja zobojętniania"
+    ]
+   },
+   {
+    "prompt": "Jak nazywają się związki zbudowane wyłącznie z węgla i wodoru?",
+    "answers": [
+     "węglowodory"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się grupa −OH w alkoholach?",
+    "answers": [
+     "hydroksylowa",
+     "grupa hydroksylowa"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się grupa −COOH?",
+    "answers": [
+     "karboksylowa",
+     "grupa karboksylowa"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się grupa związków, do której należy octan etylu?",
+    "answers": [
+     "estry",
+     "ester"
+    ]
+   },
+   {
+    "prompt": "Do jakiej grupy związków należy glukoza: cukry czy białka?",
+    "answers": [
+     "cukry",
+     "cukrów",
+     "węglowodany"
+    ]
+   }
+  ]
+ },
+ "phys": {
+  "7": [
+   {
+    "prompt": "Jaka jest jednostka długości w SI?",
+    "answers": [
+     "metr",
+     "m"
+    ]
+   },
+   {
+    "prompt": "Ciało ma masę 20 g i objętość 10 cm³. Ile wynosi gęstość w g/cm³?",
+    "answers": [
+     "2"
+    ]
+   },
+   {
+    "prompt": "Rower pokonuje 60 m w 10 s. Ile wynosi średnia prędkość w m/s?",
+    "answers": [
+     "6"
+    ]
+   },
+   {
+    "prompt": "Jaka jest jednostka siły?",
+    "answers": [
+     "niuton",
+     "newton",
+     "N"
+    ]
+   },
+   {
+    "prompt": "Czy niezrównoważona siła może zmienić prędkość ciała?",
+    "answers": [
+     "tak"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się iloraz siły nacisku i pola powierzchni?",
+    "answers": [
+     "ciśnienie"
+    ]
+   },
+   {
+    "prompt": "W którą stronę działa siła wyporu w wodzie?",
+    "answers": [
+     "w górę",
+     "góra",
+     "do góry"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się wielkość określająca pracę wykonaną w jednostce czasu?",
+    "answers": [
+     "moc"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się wielkość, która może zmieniać postać z kinetycznej na potencjalną?",
+    "answers": [
+     "energia"
+    ]
+   },
+   {
+    "prompt": "Od którego ciała płynie samorzutnie ciepło: cieplejszego czy chłodniejszego?",
+    "answers": [
+     "cieplejszego",
+     "cieplejsze"
+    ]
+   }
+  ],
+  "8": [
+   {
+    "prompt": "Co robią ładunki o tym samym znaku: przyciągają czy odpychają?",
+    "answers": [
+     "odpychają",
+     "odpychają się"
+    ]
+   },
+   {
+    "prompt": "Jaka jest jednostka natężenia prądu?",
+    "answers": [
+     "amper",
+     "A"
+    ]
+   },
+   {
+    "prompt": "Jaka jest jednostka oporu elektrycznego?",
+    "answers": [
+     "om",
+     "Ω",
+     "ohm"
+    ]
+   },
+   {
+    "prompt": "Przy oporze 3 Ω i natężeniu 2 A, ile woltów wynosi napięcie?",
+    "answers": [
+     "6"
+    ]
+   },
+   {
+    "prompt": "Przy napięciu 5 V i natężeniu 2 A, ile watów wynosi moc?",
+    "answers": [
+     "10"
+    ]
+   },
+   {
+    "prompt": "Ile biegunów ma zwykły magnes sztabkowy?",
+    "answers": [
+     "2",
+     "dwa"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się czas jednego pełnego drgania?",
+    "answers": [
+     "okres"
+    ]
+   },
+   {
+    "prompt": "Czy dźwięk rozchodzi się w próżni?",
+    "answers": [
+     "nie"
+    ]
+   },
+   {
+    "prompt": "Kąt padania to 30 stopni. Ile stopni ma kąt odbicia?",
+    "answers": [
+     "30"
+    ]
+   },
+   {
+    "prompt": "Jaki rodzaj soczewki skupia równoległe promienie?",
+    "answers": [
+     "skupiająca",
+     "wypukła",
+     "soczewka skupiająca"
+    ]
+   }
+  ]
+ },
+ "en": {
+  "1": [
+   {
+    "prompt": "Jak po angielsku powiesz cześć?",
+    "answers": [
+     "hello",
+     "hi"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest trzy?",
+    "answers": [
+     "three"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest niebieski?",
+    "answers": [
+     "blue"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest siostra?",
+    "answers": [
+     "sister"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest kot?",
+    "answers": [
+     "cat"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest ołówek?",
+    "answers": [
+     "pencil"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest piłka?",
+    "answers": [
+     "ball"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest dłoń?",
+    "answers": [
+     "hand"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest jabłko?",
+    "answers": [
+     "apple"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku powiesz usiądź?",
+    "answers": [
+     "sit down"
+    ]
+   }
+  ],
+  "2": [
+   {
+    "prompt": "Jak po angielsku jest dwadzieścia?",
+    "answers": [
+     "twenty"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest poniedziałek?",
+    "answers": [
+     "Monday"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest przyjaciel?",
+    "answers": [
+     "friend"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku są buty?",
+    "answers": [
+     "shoes"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest woda?",
+    "answers": [
+     "water"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest kuchnia?",
+    "answers": [
+     "kitchen"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest słoneczny?",
+    "answers": [
+     "sunny"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest królik?",
+    "answers": [
+     "rabbit",
+     "bunny"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: I ... swim (potrafię pływać).",
+    "answers": [
+     "can"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: I ... got a dog.",
+    "answers": [
+     "have"
+    ]
+   }
+  ],
+  "3": [
+   {
+    "prompt": "Uzupełnij: It's three ... (godzina trzecia).",
+    "answers": [
+     "o'clock",
+     "oclock"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest wstawać z łóżka?",
+    "answers": [
+     "get up"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest styczeń?",
+    "answers": [
+     "January"
+    ]
+   },
+   {
+    "prompt": "Jak po brytyjsku jest matematyka?",
+    "answers": [
+     "maths",
+     "mathematics",
+     "math"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest biblioteka?",
+    "answers": [
+     "library"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest skręć w lewo?",
+    "answers": [
+     "turn left"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest czytanie?",
+    "answers": [
+     "reading"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: I ... football every Saturday (grać).",
+    "answers": [
+     "play"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: There ... two books.",
+    "answers": [
+     "are"
+    ]
+   },
+   {
+    "prompt": "Jakie angielskie słowo pytające oznacza gdzie?",
+    "answers": [
+     "where"
+    ]
+   }
+  ],
+  "4": [
+   {
+    "prompt": "Uzupełnij: He ... football every day (play).",
+    "answers": [
+     "plays"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: She ... reading now.",
+    "answers": [
+     "is"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: I ... a student.",
+    "answers": [
+     "am"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: She ... got a cat.",
+    "answers": [
+     "has"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest kuzyn lub kuzynka?",
+    "answers": [
+     "cousin"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest plan lekcji?",
+    "answers": [
+     "timetable",
+     "schedule"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest szafa na ubrania?",
+    "answers": [
+     "wardrobe",
+     "closet"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest śniadanie?",
+    "answers": [
+     "breakfast"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest pod?",
+    "answers": [
+     "under",
+     "below"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: I ... swim (potrafię).",
+    "answers": [
+     "can"
+    ]
+   }
+  ],
+  "5": [
+   {
+    "prompt": "Które słowo oznacza zazwyczaj?",
+    "answers": [
+     "usually"
+    ]
+   },
+   {
+    "prompt": "Jaka jest przeszła forma go?",
+    "answers": [
+     "went"
+    ]
+   },
+   {
+    "prompt": "Jaki jest stopień wyższy od big?",
+    "answers": [
+     "bigger"
+    ]
+   },
+   {
+    "prompt": "Jaki jest stopień najwyższy od small?",
+    "answers": [
+     "smallest",
+     "the smallest"
+    ]
+   },
+   {
+    "prompt": "Który rzeczownik jest policzalny: book czy water?",
+    "answers": [
+     "book",
+     "books"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: Are there ... apples?",
+    "answers": [
+     "any"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest bilet?",
+    "answers": [
+     "ticket",
+     "a ticket"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: How ... is this book?",
+    "answers": [
+     "much"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest pływanie?",
+    "answers": [
+     "swimming"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: I am going ... study tomorrow.",
+    "answers": [
+     "to"
+    ]
+   }
+  ],
+  "6": [
+   {
+    "prompt": "Uzupełnij: ... you see him yesterday?",
+    "answers": [
+     "did"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: I ... reading when she called.",
+    "answers": [
+     "was"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: Have you ever ... to London? (być)",
+    "answers": [
+     "been"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij przewidywanie: I think it ... rain tomorrow.",
+    "answers": [
+     "will"
+    ]
+   },
+   {
+    "prompt": "Który czasownik modalny oznacza powinność lub radę?",
+    "answers": [
+     "should"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest ból głowy?",
+    "answers": [
+     "headache",
+     "a headache"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest poddawać recyklingowi?",
+    "answers": [
+     "recycle"
+    ]
+   },
+   {
+    "prompt": "Jak po brytyjsku jest dworzec kolejowy?",
+    "answers": [
+     "railway station",
+     "train station",
+     "a railway station"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest idź prosto?",
+    "answers": [
+     "go straight on",
+     "go straight",
+     "go straight ahead"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij typowe powitanie w e-mailu: ... Tom,",
+    "answers": [
+     "Dear",
+     "Hi",
+     "Hello"
+    ]
+   }
+  ],
+  "7": [
+   {
+    "prompt": "Uzupełnij: Look! He ... running.",
+    "answers": [
+     "is"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: I was sleeping when the phone ... (ring).",
+    "answers": [
+     "rang"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: I have lived here ... 2020.",
+    "answers": [
+     "since"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij przewidywanie: I think she ... win.",
+    "answers": [
+     "will"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: If it rains, we ... stay home.",
+    "answers": [
+     "will"
+    ]
+   },
+   {
+    "prompt": "Które słowo modalne wyraża silną konieczność?",
+    "answers": [
+     "must"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest urządzenie?",
+    "answers": [
+     "device",
+     "a device"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest występ?",
+    "answers": [
+     "performance",
+     "a performance"
+    ]
+   },
+   {
+    "prompt": "Jak po angielsku jest zakwaterowanie?",
+    "answers": [
+     "accommodation"
+    ]
+   },
+   {
+    "prompt": "Który spójnik znaczy ponieważ?",
+    "answers": [
+     "because"
+    ]
+   }
+  ],
+  "8": [
+   {
+    "prompt": "Uzupełnij: He usually ... to school (go).",
+    "answers": [
+     "goes"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: If I had time, I ... read more.",
+    "answers": [
+     "would"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: The book was ... in English (write).",
+    "answers": [
+     "written"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij mowę zależną: She said she ... tired.",
+    "answers": [
+     "was"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: The girl ... lives here is my friend.",
+    "answers": [
+     "who",
+     "that"
+    ]
+   },
+   {
+    "prompt": "Jaki przedrostek dodasz do happy, aby uzyskać przeciwieństwo?",
+    "answers": [
+     "un",
+     "un-"
+    ]
+   },
+   {
+    "prompt": "Jaki czasownik frazowy oznacza opiekować się?",
+    "answers": [
+     "look after"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij uprzejmą prośbę: ... you help me, please?",
+    "answers": [
+     "could",
+     "can",
+     "would"
+    ]
+   },
+   {
+    "prompt": "Czy odpowiedź w czytaniu ze zrozumieniem musi być zgodna z tekstem?",
+    "answers": [
+     "tak",
+     "yes"
+    ]
+   },
+   {
+    "prompt": "Czy trzeba uwzględnić wszystkie punkty polecenia pisemnego?",
+    "answers": [
+     "tak",
+     "yes"
+    ]
+   }
+  ]
+ },
+ "de": {
+  "7": [
+   {
+    "prompt": "Jak po niemiecku powiesz dzień dobry rano?",
+    "answers": [
+     "Guten Morgen"
+    ]
+   },
+   {
+    "prompt": "Jak po niemiecku jest dziesięć?",
+    "answers": [
+     "zehn"
+    ]
+   },
+   {
+    "prompt": "Jak po niemiecku jest siostra?",
+    "answers": [
+     "die Schwester",
+     "Schwester"
+    ]
+   },
+   {
+    "prompt": "Jak po niemiecku jest zeszyt?",
+    "answers": [
+     "das Heft",
+     "Heft"
+    ]
+   },
+   {
+    "prompt": "Jak po niemiecku jest czerwony?",
+    "answers": [
+     "rot"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: Ich ... Schüler.",
+    "answers": [
+     "bin"
+    ]
+   },
+   {
+    "prompt": "Jaki niemiecki zaimek oznacza ja?",
+    "answers": [
+     "ich"
+    ]
+   },
+   {
+    "prompt": "Jaki rodzajnik określony występuje w wyrażeniu ... Heft?",
+    "answers": [
+     "das"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: Ich ... Tennis (spielen).",
+    "answers": [
+     "spiele"
+    ]
+   },
+   {
+    "prompt": "Jak po niemiecku jest woda?",
+    "answers": [
+     "das Wasser",
+     "Wasser"
+    ]
+   }
+  ],
+  "8": [
+   {
+    "prompt": "Jak po niemiecku jest wstawać?",
+    "answers": [
+     "aufstehen"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: Es ist acht ... (godzina ósma).",
+    "answers": [
+     "Uhr"
+    ]
+   },
+   {
+    "prompt": "Jak po niemiecku jest pokój?",
+    "answers": [
+     "das Zimmer",
+     "Zimmer"
+    ]
+   },
+   {
+    "prompt": "Jak po niemiecku jest dworzec?",
+    "answers": [
+     "der Bahnhof",
+     "Bahnhof"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: Ich ... schwimmen (potrafię).",
+    "answers": [
+     "kann"
+    ]
+   },
+   {
+    "prompt": "Na jaki rodzajnik zmienia się der w bierniku?",
+    "answers": [
+     "den"
+    ]
+   },
+   {
+    "prompt": "Uzupełnij: Ich habe Deutsch ... (lernen).",
+    "answers": [
+     "gelernt"
+    ]
+   },
+   {
+    "prompt": "Jak po niemiecku jest podróż?",
+    "answers": [
+     "die Reise",
+     "Reise"
+    ]
+   },
+   {
+    "prompt": "Jak po niemiecku jest głowa?",
+    "answers": [
+     "der Kopf",
+     "Kopf"
+    ]
+   },
+   {
+    "prompt": "Jakiego zwrotu użyjesz na końcu nieformalnego listu: Viele Grüße czy Guten Morgen?",
+    "answers": [
+     "Viele Grüße",
+     "Viele Gruesse"
+    ]
+   }
+  ]
+ },
+ "bio": {
+  "5": [
+   {
+    "prompt": "Jak nazywa się podstawowa jednostka budowy organizmów?",
+    "answers": [
+     "komórka"
+    ]
+   },
+   {
+    "prompt": "Co oddziela wnętrze komórki od otoczenia?",
+    "answers": [
+     "błona komórkowa",
+     "błona"
+    ]
+   },
+   {
+    "prompt": "Jakie urządzenie powiększa obraz bardzo małych struktur?",
+    "answers": [
+     "mikroskop"
+    ]
+   },
+   {
+    "prompt": "Czy wirusy mają budowę komórkową?",
+    "answers": [
+     "nie"
+    ]
+   },
+   {
+    "prompt": "Czy niektóre protisty są jednokomórkowe?",
+    "answers": [
+     "tak"
+    ]
+   },
+   {
+    "prompt": "Czy grzyby przeprowadzają fotosyntezę?",
+    "answers": [
+     "nie"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się tkanka transportująca wodę i inne substancje w roślinie?",
+    "answers": [
+     "przewodząca",
+     "tkanka przewodząca",
+     "tkanki przewodzące"
+    ]
+   },
+   {
+    "prompt": "Jaki organ mocuje roślinę w glebie?",
+    "answers": [
+     "korzeń"
+    ]
+   },
+   {
+    "prompt": "Jaki proces wykorzystuje energię światła do wytwarzania związków organicznych?",
+    "answers": [
+     "fotosynteza"
+    ]
+   },
+   {
+    "prompt": "Z czego może rozwinąć się nowa roślina nasienna?",
+    "answers": [
+     "nasiona",
+     "nasiono",
+     "z nasiona"
+    ]
+   }
+  ],
+  "6": [
+   {
+    "prompt": "Czy zwierzęta są samożywne czy cudzożywne?",
+    "answers": [
+     "cudzożywne"
+    ]
+   },
+   {
+    "prompt": "Do jakiej grupy należą meduzy?",
+    "answers": [
+     "parzydełkowce",
+     "parzydełkowców"
+    ]
+   },
+   {
+    "prompt": "Które zwierzęta mają zwykle wydłużone ciało: nicienie czy ptaki?",
+    "answers": [
+     "nicienie"
+    ]
+   },
+   {
+    "prompt": "Do jakiej grupy należy dżdżownica?",
+    "answers": [
+     "pierścienice",
+     "pierścienic"
+    ]
+   },
+   {
+    "prompt": "Jakie odnóża mają stawonogi?",
+    "answers": [
+     "członowane",
+     "członowe"
+    ]
+   },
+   {
+    "prompt": "Do jakiej grupy należą ślimaki?",
+    "answers": [
+     "mięczaki",
+     "mięczaków"
+    ]
+   },
+   {
+    "prompt": "Czym ryby pobierają tlen z wody?",
+    "answers": [
+     "skrzelami",
+     "skrzela"
+    ]
+   },
+   {
+    "prompt": "Do jakiej grupy należą żaby?",
+    "answers": [
+     "płazy",
+     "płazów"
+    ]
+   },
+   {
+    "prompt": "Co pokrywa skórę wielu gadów?",
+    "answers": [
+     "łuski",
+     "tarczki",
+     "łuski lub tarczki"
+    ]
+   },
+   {
+    "prompt": "Która grupa zwierząt karmi młode mlekiem?",
+    "answers": [
+     "ssaki"
+    ]
+   }
+  ],
+  "7": [
+   {
+    "prompt": "Co powstaje z połączenia różnych tkanek pełniących określoną funkcję?",
+    "answers": [
+     "narząd",
+     "narządy"
+    ]
+   },
+   {
+    "prompt": "Jaki narząd stanowi zewnętrzną barierę ochronną organizmu?",
+    "answers": [
+     "skóra"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się układ kości i mięśni umożliwiający ruch?",
+    "answers": [
+     "układ ruchu",
+     "układ kostno-mięśniowy"
+    ]
+   },
+   {
+    "prompt": "Gdzie wchłania się większość składników odżywczych?",
+    "answers": [
+     "jelito cienkie",
+     "w jelicie cienkim"
+    ]
+   },
+   {
+    "prompt": "Jaki narząd pompuje krew?",
+    "answers": [
+     "serce"
+    ]
+   },
+   {
+    "prompt": "Gdzie w płucach zachodzi wymiana gazowa?",
+    "answers": [
+     "pęcherzyki płucne",
+     "w pęcherzykach płucnych"
+    ]
+   },
+   {
+    "prompt": "Które narządy filtrują krew i wytwarzają mocz?",
+    "answers": [
+     "nerki"
+    ]
+   },
+   {
+    "prompt": "Jaki narząd przetwarza informacje w układzie nerwowym?",
+    "answers": [
+     "mózg"
+    ]
+   },
+   {
+    "prompt": "Jak nazywają się chemiczne sygnały układu dokrewnego?",
+    "answers": [
+     "hormony"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się utrzymywanie względnie stałych warunków wewnętrznych?",
+    "answers": [
+     "homeostaza"
+    ]
+   }
+  ],
+  "8": [
+   {
+    "prompt": "Jaka cząsteczka przechowuje informację genetyczną?",
+    "answers": [
+     "DNA"
+    ]
+   },
+   {
+    "prompt": "Jak nazywają się struktury zbudowane z DNA i białek?",
+    "answers": [
+     "chromosomy"
+    ]
+   },
+   {
+    "prompt": "Jak nazywają się różne wersje tego samego genu?",
+    "answers": [
+     "allele"
+    ]
+   },
+   {
+    "prompt": "Co oprócz genów może wpływać na cechy organizmu?",
+    "answers": [
+     "środowisko",
+     "warunki środowiska"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się mechanizm ewolucji związany z różnicami w przeżywaniu i rozmnażaniu?",
+    "answers": [
+     "dobór naturalny"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się grupa osobników jednego gatunku na określonym terenie?",
+    "answers": [
+     "populacja"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się rywalizacja organizmów o ograniczone zasoby?",
+    "answers": [
+     "konkurencja"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się organizmy wytwarzające związki organiczne z nieorganicznych, np. rośliny zielone?",
+    "answers": [
+     "producenci",
+     "producent",
+     "producentami"
+    ]
+   },
+   {
+    "prompt": "Co przepływa przez ekosystem, zamiast krążyć jak materia?",
+    "answers": [
+     "energia"
+    ]
+   },
+   {
+    "prompt": "Jak nazywa się zróżnicowanie życia na Ziemi?",
+    "answers": [
+     "bioróżnorodność",
+     "różnorodność biologiczna"
+    ]
+   }
+  ]
+ }
+}
+export const studyId=(subject,index)=>'study-'+subject+'-'+index
+export function isStudyId(grade,id){
+ const m=/^study-(math|pol|nature|chem|phys|en|de|bio)-(\d)$/.exec(id)
+ return !!(m&&curriculum[m[1]]?.[grade]?.[+m[2]])
+}
+const norm=v=>String(v).normalize('NFC').trim().toLocaleLowerCase('pl').replace(/−/g,'-').replace(/’/g,"'").replace(/\s+/g,' ').replace(/[.!?]$/,'').trim()
+export function studyMatches(input,q){
+ if(!String(input).trim())return false
+ if(q.type==='abc')return input===q.answer
+ return q.answers.some(a=>norm(a)===norm(input))
+}
+export function shuffle(list,rng=Math.random){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+export function studyQuestions(subject,grade,level,count,focus=null,rng=Math.random){
+ const topics=curriculum[subject]?.[grade],bank=questionBank[subject]?.[grade]
+ if(!topics||!bank||![3,4,5].includes(level))return []
+ const indices=focus===null?shuffle(topics.map((_,i)=>i),rng):[focus]
+ if(indices.some(i=>!topics[i]))return []
+ const make=(i,variant)=>{
+  const t=topics[i],b=bank[i],id=studyId(subject,i),others=shuffle(topics.map((_,j)=>j).filter(j=>j!==i),rng)
+  let prompt,answers,options=[],type
+  if(variant===0){
+   prompt=b.prompt;answers=b.answers;type=level===5?'open':'abc'
+   if(type==='abc'){
+    const a=answers[0],isYes=/^(tak|nie|yes|no)$/i.test(a),isNumber=/^-?\d+(?:[,.]\d+)?$/.test(a)
+    let choices
+    if(isYes){choices=[a,/^(tak|yes)$/i.test(a)?(a==='yes'?'no':'nie'):(a==='no'?'yes':'tak')]}
+    else if(isNumber){const n=Number(a.replace(',','.'));choices=[a,...shuffle([n+1,n-1,n+2,n+5,n*2,n+10].filter(x=>x!==n).map(x=>String(Number(x.toFixed(5))).replace('.',',')),rng)]}
+    else if(a==='>'){choices=['>','<','=']}
+    else {choices=[a,...others.map(j=>bank[j].answers[0]).filter(v=>!answers.some(x=>norm(x)===norm(v)))]}
+    options=shuffle([...new Set(choices)].slice(0,level===3?3:4),rng)
+   }
+  }else if(level===3){
+   prompt='Która informacja dotyczy tematu „'+t.name+'”?';answers=[t.note];type='abc'
+   options=shuffle([t.note,...others.slice(0,2).map(j=>topics[j].note)],rng)
+  }else{
+   prompt='Do którego tematu z listy przedmiotu pasuje ta informacja? '+t.note;answers=[t.name];type='abc'
+   options=shuffle([t.name,...others.slice(0,level===4?3:4).map(j=>topics[j].name)],rng)
+  }
+  return {id,prompt,answers,answer:answers[0],type,options,explanation:variant===0?'Odpowiedź: '+answers[0]+'.':t.note,topic:t.name,variant}
+ }
+ const first=indices.map(i=>make(i,0)),second=shuffle(indices,rng).map(i=>make(i,1))
+ return [...first,...second].slice(0,Math.max(0,Math.min(count,first.length+second.length)))
+}

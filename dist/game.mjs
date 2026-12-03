@@ -1,3 +1,4 @@
+import {isStudyId} from './study-quiz.mjs'
 import { grades, activeGrade, activeTopics } from './math.mjs'
 export const animals=[
  ['Chomik',50],['Kot',100],['Pies',150],['Królik',120],['Papuga',180],['Żółw',200],
@@ -151,7 +152,7 @@ const int=(n,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=0&&n<=max
 const obj=o=>o!==null&&typeof o==='object'&&!Array.isArray(o)
 export function valid(data){
  const validRows=r=>Array.isArray(r)&&r.length===5&&r.every(x=>Array.isArray(x)&&x.length===2&&int(x[0])&&int(x[1],x[0]))
- const validStats=o=>obj(o)&&Object.entries(o).every(([k,v])=>{const [g,id]=k.split(':');return grades[g]?.some(c=>c.id===id)&&validRows(v)})
+ const validStats=o=>obj(o)&&Object.entries(o).every(([k,v])=>{const [g,id]=k.split(':');return (grades[g]?.some(c=>c.id===id)||isStudyId(g,id))&&validRows(v)})
  const validPets=o=>obj(o)&&Object.entries(o).every(([i,p])=>String(+i)===i&&int(+i,17)&&obj(p)&&['food','happy','energy'].every(k=>Number.isFinite(p[k])&&p[k]>=0&&p[k]<=(p.scale===150?150:100))&&int(p.updated)&&int(p.sleep)&&(p.fedUntil===undefined||int(p.fedUntil,8640000000000000))&&(p.fedOn===undefined||typeof p.fedOn==='string'&&/^\d{4}-\d\d-\d\d$/.test(p.fedOn)))
  const validDaily=o=>obj(o)&&Object.entries(o).every(([k,v])=>/^\d{4}-\d\d-\d\d:[1-8]$/.test(k)&&obj(v)&&['any','correct','streak','best'].every(s=>int(v[s]))&&obj(v.topics)&&Object.values(v.topics).every(n=>int(n))&&Array.isArray(v.claimed)&&v.claimed.every(n=>int(n,2)))
  const validAvatar=(a,p)=>obj(a)&&['preset','custom','pet'].includes(a.type)&&int(a.preset,5)&&['face','hair','shirt','accessory'].every(k=>int(a[k],3))&&int(a.pet,17)&&(a.type!=='pet'||!!p.pets[a.pet])
