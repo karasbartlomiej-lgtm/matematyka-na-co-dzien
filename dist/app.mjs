@@ -6,7 +6,7 @@ import { supplies, stock, buySupply, getSupply, animals, groups, ranks, threshol
 
 import { createScreenWakeLock } from './wake-lock.mjs'
 import { subjects, curriculum } from './study.mjs'
-import { playerNames } from './players.mjs'
+import { playerRows } from './players.mjs'
 import { studyId, studyQuestions, studyMatches } from './study-quiz.mjs'
 import { publications, readingTexts, topicReading } from './study-reading.mjs'
 import { questionBank } from './study-quiz.mjs'
@@ -194,6 +194,10 @@ function challengeCards(p,compact){
 }
 const boardUrl='https://matematyka-profile-rodzinne.karas-bartlomiej.chatgpt.site/ranking'
 let boardRows=null, boardMessage='',boardBusy=false,boardAgain=false
+let playerListOpen=true, playerExpanded=new Set(), installEvent=null
+try{playerListOpen=localStorage.getItem('players-collapsed')!=='1'}catch{}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;if(page==='settings')render()})
+window.addEventListener('appinstalled',()=>{installEvent=null;if(page==='settings')render()})
 const published=new Map()
 const boardEntry=p=>JSON.stringify({name:p.name,pets:Object.keys(p.pets).map(Number).sort((a,b)=>a-b)})
 try{boardRows=JSON.parse(localStorage.getItem('ostatni-ranking')||'null')}catch{}
@@ -202,9 +206,19 @@ async function boardAuth(p){
  return 'Bearer '+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
 }
 function playerList(){
- const rows=playerNames(boardRows,state.profiles)
- const online=Array.isArray(boardRows)&&boardRows.length>0
- return '<section id="player-list" class="panel stack"><div class="section-top"><h2>Gracze</h2><small>'+rows.length+'</small></div><p>Wszyscy gracze · kolejność alfabetyczna</p>'+rows.map(name=>'<div class="row player-row">'+icon('profile')+'<strong>'+esc(name)+'</strong></div>').join('')+'<small role="status">'+esc(boardMessage||(!online?'Wyświetlono profile na tym urządzeniu.':''))+'</small></section>'
+ const rows=playerRows(boardRows,state.profiles,unlocked), online=Array.isArray(boardRows)&&boardRows.length>0
+ const item=(r,i)=>{
+  const key=r.key,open=playerExpanded.has(key)
+  let info=''
+  if(open){
+   if(r.own){const p=active(),total=Object.values(p.stats).flat().reduce((s,[n,c])=>({n:s.n+n,c:s.c+c}),{n:0,c:0})
+    info='<div class="player-details"><p>Klasa '+p.grade+' · '+Object.keys(p.pets).length+' zwierząt</p><p>Rozwiązane: '+total.n+' · Poprawne: '+total.c+' · Skuteczność: '+(total.n?Math.round(100*total.c/total.n):0)+'%</p>'+route('stats','Pełne statystyki')+'</div>'
+   }else if(r.local){info='<div class="player-details"><p>Pełne statystyki są prywatne. Zaloguj się do tego profilu, aby je zobaczyć.</p>'+button('switch','Zaloguj się do profilu',{val:r.local})+'</div>'}
+   else info='<div class="player-details"><p>Zwierzęta: '+(r.count===null?'brak danych':format(r.count))+' · Wartość kolekcji: '+(r.value===null?'brak danych':format(r.value)+' monet')+'</p><small>Wyniki nauki tego gracza nie są udostępniane online.</small></div>'
+  }
+  return '<div class="player-row"><button type="button" class="player-toggle" data-action="player-expand" data-value="'+esc(key)+'" aria-expanded="'+open+'">'+icon('profile')+'<strong>'+esc(r.name)+(r.own?' · Ty':'')+'</strong><span aria-hidden="true">'+(open?'⌃':'⌄')+'</span></button>'+info+'</div>'
+ }
+ return '<section id="player-list" class="panel stack"><div class="section-top"><h2>Gracze <small>('+rows.length+')</small></h2><button type="button" data-action="players-collapse" aria-expanded="'+playerListOpen+'">'+(playerListOpen?'Zwiń ⌃':'Rozwiń ⌄')+'</button></div>'+(playerListOpen?'<p>Lista alfabetyczna · kliknij gracza, aby zobaczyć statystyki.</p>'+rows.map(item).join('')+'<small role="status">'+esc(boardMessage||(!online?'Wyświetlono profile na tym urządzeniu.':''))+'</small>':'')+'</section>'
 }
 function paintBoard(){const node=$('player-list');if(node)node.outerHTML=playerList()}
 async function updateBoard(){
@@ -411,8 +425,13 @@ function profileScreen(p){
 function users(){
  return '<section class="screen narrow">'+head('Zmień użytkownika','Wybierz profil lub dodaj nowy. Każdy ma własne punkty, zwierzęta i postępy.')+'<div class="panel stack switcher">'+state.profiles.map(p=>'<div class="row"><span class="row">'+avatar(p.avatar)+'<span><strong>'+esc(p.name)+'</strong><br><small>Klasa '+p.grade+(p.id===state.active?' · aktywny':'')+'</small></span></span><div class="actions">'+button('switch',p.id===state.active?'Wybrany':'Wybierz',{val:p.id,disabled:p.id===state.active,label:p.id===state.active?'Wybrany profil: '+esc(p.name):'Wybierz profil: '+esc(p.name)})+button('delete','Usuń',{val:p.id,class:'danger',label:'Usuń profil '+esc(p.name)})+'</div></div>').join('')+'</div><form id="new-profile" class="panel stack"><label class="form-row">Imię lub pseudonim nowego profilu<input name="name" maxlength="28" required></label><div><button class="primary" type="submit">Dodaj profil</button></div></form></section>'
 }
+function installPanel(){
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
+ return '<section class="panel stack"><h2>📲 Zainstaluj aplikację</h2>'+(standalone?'<p>Aplikacja jest uruchomiona w trybie zainstalowanym.</p>':(installEvent?button('install-app','Zainstaluj aplikację',{class:'primary'}):'<p>Instalacja jest dostępna z poziomu zgodnej przeglądarki. Otwórz tę stronę w Safari lub Chrome, jeśli korzystasz z innej aplikacji.</p>')+'<h3>iPhone / iPad</h3><p>Otwórz aplikację w Safari → Udostępnij → Dodaj do ekranu początkowego → Dodaj. Jeśli jest dostępna opcja „Otwórz jako aplikację internetową”, włącz ją.</p><h3>Android</h3><p>Otwórz aplikację w Chrome → menu ⋮ → Zainstaluj aplikację lub Dodaj do ekranu głównego. Potwierdź instalację.</p><p>Instalacja nie wymaga sklepu z aplikacjami. Po pierwszym pełnym wczytaniu część funkcji działa offline.</p>')+'</section>'
+}
+
 function settings(){
- return '<section class="screen narrow">'+head('Ustawienia')+'<div class="panel stack"><h2>Wygląd</h2><div class="choice">'+[['light','Tryb jasny'],['dark','Tryb ciemny']].map(([id,n])=>button('theme',n,{val:id,class:state.theme===id?'selected':'',pressed:state.theme===id})).join('')+'</div><fieldset><legend>Ustawienia koloru</legend><div class="choice">'+Object.entries(palettes).map(([id,name])=>button('accent',name,{val:id,class:(state.accent??'blue')===id?'selected':'',pressed:(state.accent??'blue')===id})).join('')+'</div></fieldset><label class="row"><input type="checkbox" id="motion" '+(state.motion?'checked':'')+'> Włącz animacje</label></div><div class="panel stack"><h2>Ekran</h2><label class="row"><input type="checkbox" id="keep-screen-awake" aria-describedby="wake-status" '+(state.keepScreenAwake?'checked':'')+(wakeLock.supported?'':' disabled')+'> Nie wygaszaj ekranu</label><p id="wake-status" role="status">'+screenWakeStatus[wakeStatus]+'</p></div><div class="panel stack"><h2>Dane i profile</h2><p>Kopia JSON obejmuje wszystkie profile i ustawienia z tego urządzenia.</p><div class="actions">'+button('parent-mail','Adres e-mail rodzica')+button('vault',state.vault?'Pobierz zaszyfrowaną kopię haseł':'Włącz kopię haseł i pobierz klucz rodzica')+route('users','Zarządzaj profilami')+button('link-profile','Link do logowania na drugim telefonie')+button('export-one','Zapisz mój profil na drugi telefon')+button('import-one','Wczytaj mój profil z pliku')+button('export','Eksportuj kopię')+button('import','Importuj kopię')+button('reset','Resetuj postępy aktywnego profilu',{class:'danger'})+'</div></div><div class="panel stack"><h2>O aplikacji</h2><p>Systematyczne biuro nauk · wersja 2.0. Nauka i karty powtórkowe dla klas 1–8. Profile i postępy są zapisywane w tej przeglądarce.</p><p>Po pierwszym pełnym uruchomieniu z HTTPS aplikacja może działać offline. Na iPhonie wybierz w Safari „Udostępnij”, potem „Dodaj do ekranu początkowego”. Na Androidzie użyj polecenia instalacji w menu przeglądarki.</p></div></section>'
+ return '<section class="screen narrow">'+head('Ustawienia')+installPanel()+'<div class="panel stack"><h2>Wygląd</h2><div class="choice">'+[['light','Tryb jasny'],['dark','Tryb ciemny']].map(([id,n])=>button('theme',n,{val:id,class:state.theme===id?'selected':'',pressed:state.theme===id})).join('')+'</div><fieldset><legend>Ustawienia koloru</legend><div class="choice">'+Object.entries(palettes).map(([id,name])=>button('accent',name,{val:id,class:(state.accent??'blue')===id?'selected':'',pressed:(state.accent??'blue')===id})).join('')+'</div></fieldset><label class="row"><input type="checkbox" id="motion" '+(state.motion?'checked':'')+'> Włącz animacje</label></div><div class="panel stack"><h2>Ekran</h2><label class="row"><input type="checkbox" id="keep-screen-awake" aria-describedby="wake-status" '+(state.keepScreenAwake?'checked':'')+(wakeLock.supported?'':' disabled')+'> Nie wygaszaj ekranu</label><p id="wake-status" role="status">'+screenWakeStatus[wakeStatus]+'</p></div><div class="panel stack"><h2>Dane i profile</h2><p>Kopia JSON obejmuje wszystkie profile i ustawienia z tego urządzenia.</p><div class="actions">'+button('parent-mail','Adres e-mail rodzica')+button('vault',state.vault?'Pobierz zaszyfrowaną kopię haseł':'Włącz kopię haseł i pobierz klucz rodzica')+route('users','Zarządzaj profilami')+button('link-profile','Link do logowania na drugim telefonie')+button('export-one','Zapisz mój profil na drugi telefon')+button('import-one','Wczytaj mój profil z pliku')+button('export','Eksportuj kopię')+button('import','Importuj kopię')+button('reset','Resetuj postępy aktywnego profilu',{class:'danger'})+'</div></div><div class="panel stack"><h2>O aplikacji</h2><p>Systematyczne biuro nauk · wersja 2.0. Nauka i karty powtórkowe dla klas 1–8. Profile i postępy są zapisywane w tej przeglądarce.</p><p>Po pierwszym pełnym uruchomieniu z HTTPS aplikacja może działać offline. Na iPhonie wybierz w Safari „Udostępnij”, potem „Dodaj do ekranu początkowego”. Na Androidzie użyj polecenia instalacji w menu przeglądarki.</p></div></section>'
 }
 function refreshPets(){
  const p=active()
@@ -500,6 +519,9 @@ function animatePet(i,action,message){
 }
 const palettes={blue:'Niebieski',purple:'Fioletowy',green:'Zielony',berry:'Malinowy'}
 const actions={
+ 'players-collapse':()=>{playerListOpen=!playerListOpen;try{localStorage.setItem('players-collapsed',playerListOpen?'0':'1')}catch{}paintBoard()},
+ 'player-expand':v=>{if(playerExpanded.has(v))playerExpanded.delete(v);else playerExpanded.add(v);paintBoard()},
+ 'install-app':async()=>{if(!installEvent){toast('Skorzystaj z instrukcji dla swojej przeglądarki.');return}const e=installEvent;installEvent=null;try{await e.prompt();await e.userChoice}catch{}render()},
  'parent-mail':()=>{const mail=prompt('Adres e-mail rodzica do przypomnień',localStorage.getItem('mat-parent-mail')||'');if(mail&&/^[^\s@?,;]+@[^\s@?,;]+\.[^\s@?,;]+$/.test(mail.trim())){localStorage.setItem('mat-parent-mail',mail.trim());toast('Adres zapisany na urządzeniu.')}},
  remind:()=>{const mail=localStorage.getItem('mat-parent-mail')||'',p=state.profiles.find(x=>x.id===loginTarget)??active();location.href='mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent('Systematyczne biuro nauk – przypomnienie hasła')+'&body='+encodeURIComponent('Proszę o pomoc w odzyskaniu hasła do '+(pendingLink?'profilu z prywatnego linku':'profilu „'+p.name+'”')+'.');},
 
