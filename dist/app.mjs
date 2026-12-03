@@ -7,7 +7,8 @@ import { supplies, stock, buySupply, getSupply, animals, groups, ranks, threshol
 import { createScreenWakeLock } from './wake-lock.mjs'
 import { subjects, curriculum } from './study.mjs'
 import { studyId, studyQuestions, studyMatches } from './study-quiz.mjs'
-import { publications, readingTexts } from './study-reading.mjs'
+import { publications, readingTexts, topicReading } from './study-reading.mjs'
+import { questionBank } from './study-quiz.mjs'
 let quizScope='subject', quizCount=10
 let selectedSubject=null, selectedStudy=0, bookSubject='math', bookGrade=null
 
@@ -243,7 +244,7 @@ function subjectPanel(p){
  if(!current||!topics)return '<section class="stack"><div class="section-top"><h2>Przedmioty</h2><small>Klasa '+grade+'</small></div><div class="subject-grid">'+subjects.map(([id,name,symbol])=>{
   const available=!!curriculum[id]?.[grade]
   return button('subject','<span class="symbol" aria-hidden="true">'+symbol+'</span><strong>'+esc(name)+'</strong><small>'+(available?'10 tematów':'Inne klasy')+'</small>',{val:id,class:'subject-folder',disabled:!available})
- }).join('')+'</div><p>W klasach 1–3 przyroda jest częścią edukacji wczesnoszkolnej. Niemiecki uwzględniono jako drugi język obcy w klasach 7–8.</p></section>'
+ }).join('')+'</div><p>W klasach 1–3 przyroda, muzyka i informatyka są pokazane jako części edukacji wczesnoszkolnej. Historia i edukacja zdrowotna: klasy 4–8 (materiały edukacyjne); muzyka: klasy 1–7. Rozkład tematów jest orientacyjny.</p></section>'
  return '<section class="stack"><div class="section-top"><h2>'+esc(current[1])+'</h2><small>Klasa '+grade+' · 10 tematów</small></div>'+button('subjects-back','← Wszystkie przedmioty')+button('quiz-all','📝 Test z całego przedmiotu',{class:'primary'})+'<div class="topics">'+topics.map((t,i)=>{
   const linked=t.links.map(id=>grades[grade].find(c=>c.id===id)).filter(Boolean)
   const quizProgress=progress(record(p,grade,studyId(selectedSubject,i)));const percent=linked.length?Math.max(quizProgress,Math.round(linked.reduce((sum,c)=>sum+progress(record(p,grade,c.id)),0)/linked.length)):quizProgress
@@ -254,7 +255,7 @@ function studyScreen(p){
  const t=curriculum[selectedSubject]?.[p.grade]?.[selectedStudy]
  if(!t)return '<section class="screen narrow">'+button('subjects-back','Wróć do przedmiotów')+'</section>'
  const linked=t.links.map(id=>grades[p.grade].find(c=>c.id===id)).filter(Boolean)
- return '<section class="screen narrow stack">'+head(esc(t.name),'Klasa '+p.grade)+'<div class="panel stack"><h2>Zapamiętaj</h2><p>'+esc(t.note)+'</p>'+(linked.length?'<h2>Ćwiczenia</h2>'+linked.map(c=>button('topic',esc(c.name),{val:c.id,class:'wide'})).join(''):'<p>Po przeczytaniu notatki sprawdź swoją wiedzę w teście.</p>')+'</div>'+button('quiz-topic','📝 Test z tego tematu',{class:'primary'})+button('quiz-all','Test z całego przedmiotu')+button('book-open','📚 Zobacz karty nauki')+route('learn','← Wróć do tematów')+'</section>'
+ return '<section class="screen narrow stack">'+head(esc(t.name),'Klasa '+p.grade)+'<div class="panel stack"><h2>Zapamiętaj</h2><p>'+esc(t.note)+'</p><h2>Dowiedz się więcej</h2><p>'+esc(topicReading(selectedSubject,p.grade,selectedStudy))+'</p>'+(linked.length?'<h2>Ćwiczenia</h2>'+linked.map(c=>button('topic',esc(c.name),{val:c.id,class:'wide'})).join(''):'<p>Po przeczytaniu notatki sprawdź swoją wiedzę w teście.</p>')+'</div>'+button('quiz-topic','📝 Test z tego tematu',{class:'primary'})+button('quiz-all','Test z całego przedmiotu')+button('book-open','📚 Zobacz karty nauki')+route('learn','← Wróć do tematów')+'</section>'
 }
 const xml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
 function wrapStudy(value, max=52){
@@ -310,7 +311,7 @@ function studyQuizScreen(){
 }
 function bookReadings(subject,grade,topics){
  const items=(publications[subject]||[]).filter(x=>grade>=x.min&&grade<=(x.max??8))
- return '<section class="panel stack"><h2>📄 Tekst do przeczytania</h2><small>Autorski tekst edukacyjny · Klasa '+grade+'</small><p>'+esc(readingTexts[subject][grade])+'</p><h3>Teksty według tematów</h3>'+topics.map(t=>'<details><summary>'+esc(t.name)+'</summary><p>'+esc(t.note)+'</p></details>').join('')+'</section><section class="panel stack"><h2>📰 Pisma i artykuły</h2><p>Otwórz bezpłatne źródła odpowiednie dla tego przedmiotu. Materiały rozszerzające mogą wykraczać poza klasę; wybierz tekst z pomocą nauczyciela, jeśli jest trudny.</p>'+items.map(x=>'<article><a class="resource-link" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+' ↗</a><p>'+esc(x.description)+'</p></article>').join('')+'<a class="resource-link" href="https://zpe.gov.pl/epodreczniki" target="_blank" rel="noopener noreferrer">ZPE – teksty według przedmiotu i klasy ↗</a></section>'
+ return '<section class="panel stack"><h2>📄 Tekst do przeczytania</h2><small>Autorski tekst edukacyjny · Klasa '+grade+'</small><p>'+esc(readingTexts[subject][grade])+'</p><h3>Teksty według tematów</h3>'+topics.map((t,i)=>'<details><summary>'+esc(t.name)+'</summary><p>'+esc(topicReading(subject,grade,i))+'</p><h4>Sprawdź, czy rozumiesz</h4><p>'+esc(questionBank[subject][grade][i].prompt)+'</p><details><summary>Pokaż odpowiedź</summary><p>'+esc(questionBank[subject][grade][i].answers[0])+'</p></details></details>').join('')+'</section><section class="panel stack"><h2>📰 Pisma i artykuły</h2><p>Wybierz czasopismo, portal lub bibliotekę odpowiednią dla przedmiotu. Część wydawców udostępnia tylko wybrane treści bezpłatnie. Materiały rozszerzające mogą wykraczać poza klasę.</p>'+items.map(x=>'<article><a class="resource-link" href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title)+' ↗</a><p>'+esc(x.description)+'</p></article>').join('')+'<a class="resource-link" href="https://zpe.gov.pl/epodreczniki" target="_blank" rel="noopener noreferrer">ZPE – teksty według przedmiotu i klasy ↗</a></section>'
 }
 
 function setup(){

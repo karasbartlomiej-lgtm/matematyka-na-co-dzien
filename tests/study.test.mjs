@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {subjects,curriculum} from '../dist/study.mjs'
 import {grades} from '../dist/math.mjs'
-test('eight subjects with exactly ten unique topics in each supported grade',()=>{
- assert.equal(subjects.length,8)
+test('twelve subjects with exactly ten unique topics in each supported grade',()=>{
+ assert.equal(subjects.length,12)
  for(const [id] of subjects)for(const [g,topics] of Object.entries(curriculum[id])){
   assert.equal(topics.length,10,id+' '+g)
   assert.equal(new Set(topics.map(t=>t.name)).size,10)
