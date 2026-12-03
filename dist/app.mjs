@@ -291,9 +291,9 @@ function books(p){
 function quizSetup(p){
  const subject=subjects.find(s=>s[0]===selectedSubject), t=curriculum[selectedSubject]?.[p.grade]?.[selectedStudy]
  if(!subject||!t)return '<section class="screen narrow">'+route('learn','Wróć do nauki')+'</section>'
- const sizes=quizScope==='topic'?[1,2]:[5,10,15,20]
- if(!sizes.includes(quizCount))quizCount=quizScope==='topic'?2:10
- return '<section class="screen narrow stack">'+head(quizScope==='topic'?esc(t.name):esc(subject[1])+' – test','Klasa '+p.grade)+'<div class="panel stack"><fieldset><legend>Zakres</legend><div class="choice">'+[['topic','Jeden temat'],['subject','Cały przedmiot']].map(([id,label])=>button('quiz-scope',label,{val:id,class:quizScope===id?'selected':'',pressed:quizScope===id})).join('')+'</div></fieldset><fieldset><legend>Poziom trudności</legend><div class="choice">'+levels.map((x,i)=>button('level',x,{val:i+3,pressed:level===i+3,class:level===i+3?'selected':''})).join('')+'</div><small>Łatwy: 2–3 odpowiedzi do wyboru. Średni: do 4 odpowiedzi. Trudny: pytania otwarte i rozpoznawanie pojęć.</small></fieldset><fieldset><legend>Liczba pytań</legend><div class="choice">'+sizes.map(n=>button('quiz-count',n,{val:n,pressed:quizCount===n,class:quizCount===n?'selected':''})).join('')+'</div></fieldset><p>Za poprawną odpowiedź '+signedPoints(pointsForAnswer(true,level))+' pkt, za błędną '+signedPoints(pointsForAnswer(false,level))+' pkt. W dłuższym teście jeden temat może pojawić się w dwóch różnych formach.</p></div>'+button('start-quiz','Rozpocznij test',{class:'primary'})+route('learn','Wróć do przedmiotów')+'</section>'
+ const sizes=[5,10,15,20,30]
+ if(!sizes.includes(quizCount))quizCount=10
+ return '<section class="screen narrow stack">'+head(quizScope==='topic'?esc(t.name):esc(subject[1])+' – test','Klasa '+p.grade)+'<div class="panel stack"><fieldset><legend>Zakres</legend><div class="choice">'+[['topic','Jeden temat'],['subject','Cały przedmiot']].map(([id,label])=>button('quiz-scope',label,{val:id,class:quizScope===id?'selected':'',pressed:quizScope===id})).join('')+'</div></fieldset><fieldset><legend>Poziom trudności</legend><div class="choice">'+levels.map((x,i)=>button('level',x,{val:i+3,pressed:level===i+3,class:level===i+3?'selected':''})).join('')+'</div><small>Łatwy: proste pytania wyboru. Średni: wybór i uzupełnianie tekstu. Trudny: więcej pytań otwartych. W długich testach pojawiają się także pytania utrwalające.</small></fieldset><fieldset><legend>Liczba pytań</legend><div class="choice">'+sizes.map(n=>button('quiz-count',n,{val:n,pressed:quizCount===n,class:quizCount===n?'selected':''})).join('')+'</div></fieldset><p>Za poprawną odpowiedź '+signedPoints(pointsForAnswer(true,level))+' pkt, za błędną '+signedPoints(pointsForAnswer(false,level))+' pkt. Dłuższe testy zawierają różne zadania i ćwiczenia utrwalające te same wiadomości.</p></div>'+button('start-quiz','Rozpocznij test',{class:'primary'})+route('learn','Wróć do przedmiotów')+'</section>'
 }
 function startQuiz(){
  const p=active(),subject=subjects.find(s=>s[0]===selectedSubject),focus=quizScope==='topic'?selectedStudy:null
@@ -530,9 +530,9 @@ const actions={
  subject:v=>{if(curriculum[v]?.[active().grade]){selectedSubject=v;render(true)}},
  'subjects-back':()=>{selectedSubject=null;go('learn')},
  'study-topic':v=>{const t=curriculum[selectedSubject]?.[active().grade]?.[+v];if(t){selectedStudy=+v;page='study';render(true)}},
- 'quiz-topic':()=>{quizScope='topic';quizCount=2;level=4;page='quiz-setup';render(true)},
+ 'quiz-topic':()=>{quizScope='topic';quizCount=10;level=4;page='quiz-setup';render(true)},
  'quiz-all':()=>{quizScope='subject';quizCount=10;level=4;if(!curriculum[selectedSubject]?.[active().grade]?.[selectedStudy])selectedStudy=0;page='quiz-setup';render(true)},
- 'quiz-scope':v=>{quizScope=v;quizCount=v==='topic'?2:10;render()},
+ 'quiz-scope':v=>{quizScope=v;quizCount=10;render()},
  'quiz-count':v=>{quizCount=+v;render()},'start-quiz':startQuiz,
  'book-open':()=>{if(selectedSubject)bookSubject=selectedSubject;go('books')},
  'book-grade':v=>{bookGrade=+v;if(!curriculum[bookSubject]?.[bookGrade])bookSubject='math';render(true)},

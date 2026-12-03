@@ -11,11 +11,11 @@ test('all 630 topics have questions and all supported grades have a reading',()=
   for(const [i,t] of topics.entries()){
    count++;assert.ok(topicReading(id,+g,i).length>=t.note.length);assert.ok(publications[id]?.length);assert.ok(isStudyId(+g,studyId(id,i)))
    for(const l of [3,4,5]){
-    const two=studyQuestions(id,+g,l,2,i,()=>.5);assert.equal(two.length,2)
+    const two=studyQuestions(id,+g,l,30,i,()=>.5);assert.equal(two.length,30,id+' '+g+' '+i+' '+l);assert.equal(new Set(two.map(q=>q.prompt)).size,30);assert.equal(new Set(two.map(q=>q.variant)).size,30)
     for(const q of two){assert.equal(q.id,studyId(id,i));assert.ok(studyMatches(q.answer,q));if(q.type==='abc'){assert.ok(q.options.includes(q.answer));assert.ok(q.options.length>=2);assert.equal(new Set(q.options).size,q.options.length)}}
    }
   }
-  for(const l of [3,4,5])for(const n of [5,10,15,20]){
+  for(const l of [3,4,5])for(const n of [5,10,15,20,30]){
    const qs=studyQuestions(id,+g,l,n,null,()=>.5);assert.equal(qs.length,n);assert.equal(new Set(qs.map(q=>q.id+':'+q.variant)).size,n)
   }
  }assert.equal(count,630)
