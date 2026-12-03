@@ -6,6 +6,7 @@ import { supplies, stock, buySupply, getSupply, animals, groups, ranks, threshol
 
 import { createScreenWakeLock } from './wake-lock.mjs'
 import { subjects, curriculum } from './study.mjs'
+import { playerNames } from './players.mjs'
 import { studyId, studyQuestions, studyMatches } from './study-quiz.mjs'
 import { publications, readingTexts, topicReading } from './study-reading.mjs'
 import { questionBank } from './study-quiz.mjs'
@@ -192,7 +193,7 @@ function challengeCards(p,compact){
  }).join('')
 }
 const boardUrl='https://matematyka-profile-rodzinne.karas-bartlomiej.chatgpt.site/ranking'
-let boardRows=null, boardOpen=false, boardMessage='',boardBusy=false,boardAgain=false
+let boardRows=null, boardMessage='',boardBusy=false,boardAgain=false
 const published=new Map()
 const boardEntry=p=>JSON.stringify({name:p.name,pets:Object.keys(p.pets).map(Number).sort((a,b)=>a-b)})
 try{boardRows=JSON.parse(localStorage.getItem('ostatni-ranking')||'null')}catch{}
@@ -200,15 +201,12 @@ async function boardAuth(p){
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ranking/v1/'+p.id+'/'+p.lock.digest))
  return 'Bearer '+Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('')
 }
-function leaderboard(){
- const rows=boardRows??[],list=boardOpen?rows:rows.slice(0,4)
- let place=0
- return '<section id="ranking-online" class="panel stack"><h2>Ranking zwierząt</h2><small>Wspólny ranking według wartości zakupionych zwierząt</small>'+list.map((r,i)=>{
-  if(!i||rows[i-1].value!==r.value)place=i+1
-  return '<div class="row spaced"><strong>'+place+'. '+esc(r.name)+'</strong><span>'+r.count+' szt. · '+format(r.value)+' monet</span></div>'
- }).join('')+(rows.length>4?button('more-ranks',boardOpen?'Zwiń listę':'Pokaż pozostałych ('+(rows.length-4)+')',{pressed:boardOpen}):'')+'<small role="status">'+esc(boardMessage||(!boardRows?'Pobieranie rankingu…':!rows.length?'Brak wyników.':''))+'</small></section>'
+function playerList(){
+ const rows=playerNames(boardRows,state.profiles)
+ const online=Array.isArray(boardRows)&&boardRows.length>0
+ return '<section id="player-list" class="panel stack"><div class="section-top"><h2>Gracze</h2><small>'+rows.length+'</small></div><p>Wszyscy gracze · kolejność alfabetyczna</p>'+rows.map(name=>'<div class="row player-row">'+icon('profile')+'<strong>'+esc(name)+'</strong></div>').join('')+'<small role="status">'+esc(boardMessage||(!online?'Wyświetlono profile na tym urządzeniu.':''))+'</small></section>'
 }
-function paintBoard(){const node=$('ranking-online');if(node)node.outerHTML=leaderboard()}
+function paintBoard(){const node=$('player-list');if(node)node.outerHTML=playerList()}
 async function updateBoard(){
  const p=active()
  if(!p?.lock||unlocked!==p.id)return
@@ -229,14 +227,14 @@ async function updateBoard(){
    localStorage.setItem('ostatni-ranking',JSON.stringify(boardRows))
   }
   boardMessage=''
- }catch{boardMessage=boardRows?'Brak połączenia z rankingiem. Wyświetlono ostatnio pobraną listę.':'Nie udało się pobrać rankingu. Ponowimy próbę.'}
+ }catch{boardMessage=boardRows?'Brak połączenia. Wyświetlono ostatnio pobraną listę graczy.':'Nie udało się pobrać listy online. Wyświetlono profile na urządzeniu.'}
  finally{boardBusy=false;paintBoard();if(boardAgain){boardAgain=false;void updateBoard()}}
 }
 setInterval(()=>{if(!document.hidden&&page==='learn')void updateBoard()},30000)
 window.addEventListener('online',updateBoard)
 function learn(p){
  const r=rank(p)
- return '<div class="dashboard"><div class="stack"><section class="hero"><div class="hero-art" aria-hidden="true"><img src="./logo.svg" alt=""><span>+</span><span>✦</span></div><div class="kicker">Systematyczne biuro nauk · Klasa '+p.grade+'</div><h1 class="hero-title">Cześć, '+esc(p.name)+'!</h1><p>Rozwiązuj zadania, zbieraj monety i odkrywaj zwierzęta.</p></section>'+leaderboard()+'<div class="mobile-status"><span>'+ranks[r.index]+'</span>'+route('challenges',icon('challenges')+' Wyzwania dnia')+'</div><div>'+route('users',icon('users')+' Zmień użytkownika')+'</div><section class="stack"><h2>Wybierz klasę</h2><div class="grade-list">'+grades.slice(1).map((_,i)=>button('grade',i+1,{val:i+1,pressed:p.grade===i+1,class:p.grade===i+1?'primary':'',label:'Klasa '+(i+1)})).join('')+'</div></section>'+subjectPanel(p)+'</div><aside class="stack"><section class="panel"><div class="section-top"><h2>Wyzwania dnia</h2>'+icon('challenges')+'</div>'+challengeCards(p,true)+route('challenges','Zobacz wyzwania','wide')+'</section><section class="rank-card"><div class="kicker">Twoja ranga</div><h3>'+ranks[r.index]+'</h3><p>'+r.total+' opanowanych kategorii</p>'+route('rank','Zobacz rangi')+'</section></aside></div>'
+ return '<div class="dashboard"><div class="stack"><section class="hero"><div class="hero-art" aria-hidden="true"><img src="./logo.svg" alt=""><span>+</span><span>✦</span></div><div class="kicker">Systematyczne biuro nauk · Klasa '+p.grade+'</div><h1 class="hero-title">Cześć, '+esc(p.name)+'!</h1><p>Rozwiązuj zadania, zbieraj monety i odkrywaj zwierzęta.</p></section>'+playerList()+'<div class="mobile-status"><span>'+ranks[r.index]+'</span>'+route('challenges',icon('challenges')+' Wyzwania dnia')+'</div><div>'+route('users',icon('users')+' Zmień użytkownika')+'</div><section class="stack"><h2>Wybierz klasę</h2><div class="grade-list">'+grades.slice(1).map((_,i)=>button('grade',i+1,{val:i+1,pressed:p.grade===i+1,class:p.grade===i+1?'primary':'',label:'Klasa '+(i+1)})).join('')+'</div></section>'+subjectPanel(p)+'</div><aside class="stack"><section class="panel"><div class="section-top"><h2>Wyzwania dnia</h2>'+icon('challenges')+'</div>'+challengeCards(p,true)+route('challenges','Zobacz wyzwania','wide')+'</section><section class="rank-card"><div class="kicker">Twoja ranga</div><h3>'+ranks[r.index]+'</h3><p>'+r.total+' opanowanych kategorii</p>'+route('rank','Zobacz rangi')+'</section></aside></div>'
 }
 
 function subjectPanel(p){
@@ -505,7 +503,6 @@ const actions={
  'parent-mail':()=>{const mail=prompt('Adres e-mail rodzica do przypomnień',localStorage.getItem('mat-parent-mail')||'');if(mail&&/^[^\s@?,;]+@[^\s@?,;]+\.[^\s@?,;]+$/.test(mail.trim())){localStorage.setItem('mat-parent-mail',mail.trim());toast('Adres zapisany na urządzeniu.')}},
  remind:()=>{const mail=localStorage.getItem('mat-parent-mail')||'',p=state.profiles.find(x=>x.id===loginTarget)??active();location.href='mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent('Systematyczne biuro nauk – przypomnienie hasła')+'&body='+encodeURIComponent('Proszę o pomoc w odzyskaniu hasła do '+(pendingLink?'profilu z prywatnego linku':'profilu „'+p.name+'”')+'.');},
 
- 'more-ranks':()=>{boardOpen=!boardOpen;paintBoard()},
  'vault':async()=>{
   if(!state.vault){
    const keys=await createFamilyVault()
@@ -573,7 +570,7 @@ const actions={
   go('learn')
  },
  delete:v=>{const p=state.profiles.find(x=>x.id===v);if(p.id!==unlocked){toast('Zaloguj się do tego profilu, aby go usunąć.');return}confirmAction('Usunąć profil „'+p.name+'” wraz z postępami?',async()=>{
-  try{while(boardBusy)await new Promise(resolve=>setTimeout(resolve,50));const r=await fetch(boardUrl,{method:'DELETE',headers:{Authorization:await boardAuth(p)},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error()}catch{toast('Aby usunąć profil i wpis z rankingu, połącz się z internetem.');return}
+  try{while(boardBusy)await new Promise(resolve=>setTimeout(resolve,50));const r=await fetch(boardUrl,{method:'DELETE',headers:{Authorization:await boardAuth(p)},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error()}catch{toast('Aby usunąć profil i wpis z listy graczy, połącz się z internetem.');return}
   published.delete(p.id)
   state.profiles=state.profiles.filter(x=>x.id!==v)
   if(!state.profiles.length)state.profiles.push(profile())
