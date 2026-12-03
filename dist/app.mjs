@@ -5,6 +5,8 @@ import { narniaSession, narniaMatches } from './narnia-bank.mjs'
 import { supplies, stock, buySupply, getSupply, animals, groups, ranks, thresholds, profile, initial, record, progress, rank, dailyStats, dailySet, value, claim, claimed, gradeAnswer, buy, care, readPet, feedingStatus, foodDuration, foodInventory, foodReserveMs, migratePets, pointsForAnswer, valid, today } from './game.mjs'
 
 import { createScreenWakeLock } from './wake-lock.mjs'
+import { subjects, curriculum } from './study.mjs'
+let selectedSubject=null, selectedStudy=0, bookSubject='math', bookGrade=null
 
 const $=id=>document.getElementById(id)
 const storage='matematyka-na-co-dzien-v1'
@@ -44,6 +46,7 @@ const icons={
  challenges:'M13 2 4 14h7l-1 8 10-12h-7z',
  shop:'M4 9h16l-1 12H5z M8 9V7a4 4 0 0 1 8 0v2',
  pets:'M12 12c3 0 7 4 7 7 0 2-2 3-4 2-2-1-4-1-6 0-2 1-4 0-4-2 0-3 4-7 7-7z M4 12c-3 0-3-5 0-5s3 5 0 5z M9 8c-3 0-3-6 0-6s3 6 0 6z M15 8c-3 0-3-6 0-6s3 6 0 6z M20 12c-3 0-3-5 0-5s3 5 0 5z',
+ books:'M4 3h5v18H4z M11 3h5v18h-5z M18 4l3-1 2 17-3 1z',
  profile:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0z M4 21v-2c0-4 4-6 8-6s8 2 8 6v2z',
  stats:'M3 20h18 M6 16v-5m6 5V4m6 12V8', rank:'M5 3h14v6c0 5-3 7-7 7s-7-2-7-7z M5 6H2v3c0 3 2 4 4 4m13-7h3v3c0 3-2 4-4 4m-6 3v5m-5 0h10',
  users:'M16 17h6m-3-3v6 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0z M2 21v-2c0-4 4-6 8-6 2 0 3 .4 4 1',
@@ -51,8 +54,8 @@ const icons={
  menu:'M4 6h16M4 12h16M4 18h16', close:'m6 6 12 12m0-12L6 18', next:'m9 5 7 7-7 7', star:'m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'
 }
 const icon=id=>'<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[id]+'"/></svg>'
-const nav=[['learn','Nauka'],['challenges','Wyzwania'],['shop','Sklep'],['pets','Zwierzęta'],['profile','Profil']]
-const side=[['learn','Nauka'],['challenges','Codzienne wyzwania'],['shop','Sklep'],['pets','Moje zwierzęta'],['inventory','Przedmioty dla zwierząt'],['stats','Statystyki'],['rank','Moja ranga'],['profile','Profil'],['users','Zmień użytkownika'],['settings','Ustawienia']]
+const nav=[['learn','Nauka'],['challenges','Wyzwania'],['shop','Sklep'],['pets','Zwierzęta'],['profile','Profil'],['books','Książki']]
+const side=[['learn','Nauka'],['challenges','Codzienne wyzwania'],['shop','Sklep'],['pets','Moje zwierzęta'],['inventory','Przedmioty dla zwierząt'],['stats','Statystyki'],['rank','Moja ranga'],['profile','Profil'],['books','Książki'],['users','Zmień użytkownika'],['settings','Ustawienia']]
 const button=(action,label,opt={})=>'<button type="button" data-action="'+action+'"'+(opt.val!==undefined?' data-value="'+esc(opt.val)+'"':'')+(opt.class?' class="'+opt.class+'"':'')+(opt.label?' aria-label="'+opt.label+'"':'')+(opt.pressed!==undefined?' aria-pressed="'+opt.pressed+'"':'')+(opt.disabled?' disabled':'')+'>'+label+'</button>'
 const route=(id,label,cls='')=>button('go',label,{val:id,class:cls})
 const bar=(n,label='Postęp')=>'<span class="bar" role="progressbar" aria-label="'+esc(label)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+n+'"><span style="width:'+n+'%"></span></span>'
@@ -165,6 +168,7 @@ function save(){
 function go(target){
  page=target
  if(target==='learn'){session=null;chosen=null}
+ if(target==='books'){bookGrade=active().grade;if(!curriculum[bookSubject]?.[bookGrade])bookSubject='math'}
  if(target==='profile')draft=null
  if($('menu').open)$('menu').close()
  render(true)
@@ -172,8 +176,8 @@ function go(target){
 }
 function head(title,note=''){return '<header class="stack"><h1>'+title+'</h1>'+(note?'<p>'+note+'</p>':'')+'</header>'}
 function header(p){
- $('top').innerHTML='<div class="top-inner">'+route('learn','<img src="./logo.svg" alt=""><b>Matematyka<br>na co dzień</b>','brand')+'<div class="top-actions">'+balance(p)+button('go',avatar(p.avatar),{val:'profile',class:'icon-btn',label:'Profil: '+esc(p.name)})+button('menu',icon('menu'),{class:'icon-btn',label:'Otwórz menu boczne'})+'</div></div>'
- $('bottom').innerHTML='<div class="nav-inner">'+nav.map(([id,label])=>route(id,icon(id)+esc(label),(page===id||id==='learn'&&['setup','task','result'].includes(page))?'selected':'')).join('')+'</div>'
+ $('top').innerHTML='<div class="top-inner">'+route('learn','<img src="./logo.svg" alt=""><b>Systematyczne<br>biuro nauk</b>','brand')+'<div class="top-actions">'+balance(p)+button('go',avatar(p.avatar),{val:'profile',class:'icon-btn',label:'Profil: '+esc(p.name)})+button('menu',icon('menu'),{class:'icon-btn',label:'Otwórz menu boczne'})+'</div></div>'
+ $('bottom').innerHTML='<div class="nav-inner">'+nav.map(([id,label])=>route(id,icon(id)+esc(label),(page===id||id==='learn'&&['setup','task','result','study'].includes(page))?'selected':'')).join('')+'</div>'
  $('menu').innerHTML='<div class="menu-head"><h2>Menu</h2>'+button('close-menu',icon('close'),{class:'icon-btn',label:'Zamknij menu'})+'</div><nav>'+side.map(([id,label])=>route(id,icon(id)+esc(label),page===id?'selected':'')).join('')+'</nav>'
 }
 function challengeCards(p,compact){
@@ -228,11 +232,57 @@ setInterval(()=>{if(!document.hidden&&page==='learn')void updateBoard()},30000)
 window.addEventListener('online',updateBoard)
 function learn(p){
  const r=rank(p)
- return '<div class="dashboard"><div class="stack"><section class="hero"><div class="hero-art" aria-hidden="true"><img src="./logo.svg" alt=""><span>+</span><span>✦</span></div><div class="kicker">Trening matematyczny · Klasa '+p.grade+'</div><h1 class="hero-title">Cześć, '+esc(p.name)+'!</h1><p>Rozwiązuj zadania, zbieraj monety i odkrywaj zwierzęta.</p></section>'+leaderboard()+'<div class="mobile-status"><span>'+ranks[r.index]+'</span>'+route('challenges',icon('challenges')+' Wyzwania dnia')+'</div><div>'+route('users',icon('users')+' Zmień użytkownika')+'</div><section class="stack"><h2>Wybierz klasę</h2><div class="grade-list">'+grades.slice(1).map((_,i)=>button('grade',i+1,{val:i+1,pressed:p.grade===i+1,class:p.grade===i+1?'primary':'',label:'Klasa '+(i+1)})).join('')+'</div></section><section><div class="section-top"><h2>Kategorie nauki</h2><small>Klasa '+active().grade+'</small></div><div class="topics">'+grades[active().grade].map(c=>{
-  const percent=progress(record(p,active().grade,c.id))
-  return button('topic','<span class="symbol" aria-hidden="true">'+c.icon+'</span><strong>'+c.name+'</strong><span class="topic-meta"><small>'+percent+'%</small>'+bar(percent,c.name)+'</span>'+icon('next'),{val:c.id,class:'topic'})
- }).join('')+'</div></section></div><aside class="stack"><section class="panel"><div class="section-top"><h2>Wyzwania dnia</h2>'+icon('challenges')+'</div>'+challengeCards(p,true)+route('challenges','Zobacz wyzwania','wide')+'</section><section class="rank-card"><div class="kicker">Twoja ranga</div><h3>'+ranks[r.index]+'</h3><p>'+r.total+' opanowanych kategorii</p>'+route('rank','Zobacz rangi')+'</section></aside></div>'
+ return '<div class="dashboard"><div class="stack"><section class="hero"><div class="hero-art" aria-hidden="true"><img src="./logo.svg" alt=""><span>+</span><span>✦</span></div><div class="kicker">Systematyczne biuro nauk · Klasa '+p.grade+'</div><h1 class="hero-title">Cześć, '+esc(p.name)+'!</h1><p>Rozwiązuj zadania, zbieraj monety i odkrywaj zwierzęta.</p></section>'+leaderboard()+'<div class="mobile-status"><span>'+ranks[r.index]+'</span>'+route('challenges',icon('challenges')+' Wyzwania dnia')+'</div><div>'+route('users',icon('users')+' Zmień użytkownika')+'</div><section class="stack"><h2>Wybierz klasę</h2><div class="grade-list">'+grades.slice(1).map((_,i)=>button('grade',i+1,{val:i+1,pressed:p.grade===i+1,class:p.grade===i+1?'primary':'',label:'Klasa '+(i+1)})).join('')+'</div></section>'+subjectPanel(p)+'</div><aside class="stack"><section class="panel"><div class="section-top"><h2>Wyzwania dnia</h2>'+icon('challenges')+'</div>'+challengeCards(p,true)+route('challenges','Zobacz wyzwania','wide')+'</section><section class="rank-card"><div class="kicker">Twoja ranga</div><h3>'+ranks[r.index]+'</h3><p>'+r.total+' opanowanych kategorii</p>'+route('rank','Zobacz rangi')+'</section></aside></div>'
 }
+
+function subjectPanel(p){
+ const grade=p.grade, current=subjects.find(s=>s[0]===selectedSubject), topics=curriculum[selectedSubject]?.[grade]
+ if(!current||!topics)return '<section class="stack"><div class="section-top"><h2>Przedmioty</h2><small>Klasa '+grade+'</small></div><div class="subject-grid">'+subjects.map(([id,name,symbol])=>{
+  const available=!!curriculum[id]?.[grade]
+  return button('subject','<span class="symbol" aria-hidden="true">'+symbol+'</span><strong>'+esc(name)+'</strong><small>'+(available?'10 tematów':'Inne klasy')+'</small>',{val:id,class:'subject-folder',disabled:!available})
+ }).join('')+'</div><p>W klasach 1–3 przyroda jest częścią edukacji wczesnoszkolnej. Niemiecki uwzględniono jako drugi język obcy w klasach 7–8.</p></section>'
+ return '<section class="stack"><div class="section-top"><h2>'+esc(current[1])+'</h2><small>Klasa '+grade+' · 10 tematów</small></div>'+button('subjects-back','← Wszystkie przedmioty')+'<div class="topics">'+topics.map((t,i)=>{
+  const linked=t.links.map(id=>grades[grade].find(c=>c.id===id)).filter(Boolean)
+  const percent=linked.length?Math.round(linked.reduce((sum,c)=>sum+progress(record(p,grade,c.id)),0)/linked.length):null
+  return button('study-topic','<span class="symbol">'+(i+1)+'</span><strong>'+esc(t.name)+'</strong><span class="topic-meta">'+(percent===null?'<small>Notatka</small>':'<small>'+percent+'%</small>'+bar(percent,t.name))+'</span>'+icon('next'),{val:i,class:'topic'})
+ }).join('')+'</div></section>'
+}
+function studyScreen(p){
+ const t=curriculum[selectedSubject]?.[p.grade]?.[selectedStudy]
+ if(!t)return '<section class="screen narrow">'+button('subjects-back','Wróć do przedmiotów')+'</section>'
+ const linked=t.links.map(id=>grades[p.grade].find(c=>c.id===id)).filter(Boolean)
+ return '<section class="screen narrow stack">'+head(esc(t.name),'Klasa '+p.grade)+'<div class="panel stack"><h2>Zapamiętaj</h2><p>'+esc(t.note)+'</p>'+(linked.length?'<h2>Ćwiczenia</h2>'+linked.map(c=>button('topic',esc(c.name),{val:c.id,class:'wide'})).join(''):'<p>Powiedz własnymi słowami, co oznacza to pojęcie. W tej wersji temat zawiera notatkę, bez punktowanego testu.</p>')+'</div>'+button('book-open','📚 Zobacz karty nauki')+route('learn','← Wróć do tematów')+'</section>'
+}
+const xml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
+function wrapStudy(value, max=52){
+ const out=[];let line=''
+ for(const w of value.split(' ')){if(line&&line.length+w.length+1>max){out.push(line);line=w}else line+=(line?' ':'')+w}
+ if(line)out.push(line)
+ return out
+}
+function pageImage(name,grade,topics,part){
+ let y=148, rows=''
+ topics.forEach((t,i)=>{
+  const lines=wrapStudy(t.note), titleLines=wrapStudy((part*5+i+1)+'. '+t.name,42)
+  rows+='<rect x="36" y="'+(y-28)+'" width="528" height="'+(titleLines.length*24+lines.length*22+28)+'" rx="12" fill="#eef8fc"/>'
+  for(const l of titleLines){rows+='<text x="52" y="'+y+'" font-size="18" font-weight="700" fill="#075985">'+xml(l)+'</text>';y+=24}
+  for(const l of lines){rows+='<text x="52" y="'+y+'" font-size="16" fill="#19384b">'+xml(l)+'</text>';y+=22}
+  y+=35
+ })
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="'+(y+60)+'" viewBox="0 0 600 '+(y+60)+'" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="white"/><rect width="600" height="110" fill="#0077b6"/><text x="36" y="34" fill="white" font-size="17">SYSTEMATYCZNE BIURO NAUK</text><text x="36" y="69" fill="white" font-size="27" font-weight="bold">'+xml(name)+'</text><text x="36" y="93" fill="white" font-size="15">Klasa '+grade+' · Karta '+(part+1)+' z 2</text>'+rows+'<text x="36" y="'+(y+20)+'" font-size="13" fill="#466573">Autorska karta powtórkowa · nie jest skanem podręcznika</text></svg>'
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg).replace(/'/g,'%27')
+}
+function books(p){
+ const grade=bookGrade??p.grade, options=subjects.filter(([id])=>curriculum[id]?.[grade])
+ if(!curriculum[bookSubject]?.[grade])bookSubject='math'
+ const subject=subjects.find(s=>s[0]===bookSubject), topics=curriculum[bookSubject][grade]
+ const source=grade<=3?'https://zpe.gov.pl/a/edukacja-wczesnoszkolna/DCJM8ATH9':'https://zpe.gov.pl/epodreczniki'
+ return '<section class="screen narrow stack">'+head('Książki','Karty nauki i bezpłatne e-materiały')+'<div class="panel stack"><h2>Wybierz klasę</h2><div class="grade-list">'+Array.from({length:8},(_,i)=>button('book-grade',i+1,{val:i+1,class:grade===i+1?'primary':'',pressed:grade===i+1})).join('')+'</div><h2>Przedmiot</h2><div class="choice">'+options.map(([id,name,symbol])=>button('book-subject',symbol+' '+esc(name),{val:id,pressed:id===bookSubject,class:id===bookSubject?'selected':''})).join('')+'</div></div><div class="panel stack"><h2>Materiały z internetu</h2><p>Bezpłatne materiały Zintegrowanej Platformy Edukacyjnej. Otwórz katalog i wybierz klasę '+grade+' oraz przedmiot '+esc(subject[1])+'.</p><a class="resource-link" href="'+source+'" target="_blank" rel="noopener noreferrer">Otwórz e-podręczniki ZPE ↗</a><a class="resource-link" href="https://zpe.gov.pl/" target="_blank" rel="noopener noreferrer">Wyszukaj lekcje i ilustracje w ZPE ↗</a></div><h2>Karty obrazkowe · '+esc(subject[1])+'</h2><p>Autorskie strony do powtórek, dostępne także offline. Kliknij obraz, aby otworzyć jego pełny rozmiar.</p>'+[0,1].map(part=>{
+  const img=pageImage(subject[1],grade,topics.slice(part*5,part*5+5),part)
+  return '<figure class="panel book-page"><a href="'+esc(img)+'" download="karta-'+bookSubject+'-'+grade+'-'+(part+1)+'.svg"><img src="'+esc(img)+'" alt="'+esc(subject[1]+' – klasa '+grade+' – karta '+(part+1))+'"></a><figcaption>Karta '+(part+1)+' · dotknij, aby zapisać obraz</figcaption><details><summary>Wersja tekstowa</summary>'+topics.slice(part*5,part*5+5).map(t=>'<p><strong>'+esc(t.name)+'</strong> – '+esc(t.note)+'</p>').join('')+'</details></figure>'
+ }).join('')+'</section>'
+}
+
 function setup(){
  if(chosen.id==='narnia'){
   const max=level===5?20:level===0?80:30, sizes=[10,20,30,40,80].filter(n=>n<=max);if(!sizes.includes(limit))limit=10;
@@ -332,7 +382,7 @@ function users(){
  return '<section class="screen narrow">'+head('Zmień użytkownika','Wybierz profil lub dodaj nowy. Każdy ma własne punkty, zwierzęta i postępy.')+'<div class="panel stack switcher">'+state.profiles.map(p=>'<div class="row"><span class="row">'+avatar(p.avatar)+'<span><strong>'+esc(p.name)+'</strong><br><small>Klasa '+p.grade+(p.id===state.active?' · aktywny':'')+'</small></span></span><div class="actions">'+button('switch',p.id===state.active?'Wybrany':'Wybierz',{val:p.id,disabled:p.id===state.active,label:p.id===state.active?'Wybrany profil: '+esc(p.name):'Wybierz profil: '+esc(p.name)})+button('delete','Usuń',{val:p.id,class:'danger',label:'Usuń profil '+esc(p.name)})+'</div></div>').join('')+'</div><form id="new-profile" class="panel stack"><label class="form-row">Imię lub pseudonim nowego profilu<input name="name" maxlength="28" required></label><div><button class="primary" type="submit">Dodaj profil</button></div></form></section>'
 }
 function settings(){
- return '<section class="screen narrow">'+head('Ustawienia')+'<div class="panel stack"><h2>Wygląd</h2><div class="choice">'+[['light','Tryb jasny'],['dark','Tryb ciemny']].map(([id,n])=>button('theme',n,{val:id,class:state.theme===id?'selected':'',pressed:state.theme===id})).join('')+'</div><fieldset><legend>Ustawienia koloru</legend><div class="choice">'+Object.entries(palettes).map(([id,name])=>button('accent',name,{val:id,class:(state.accent??'blue')===id?'selected':'',pressed:(state.accent??'blue')===id})).join('')+'</div></fieldset><label class="row"><input type="checkbox" id="motion" '+(state.motion?'checked':'')+'> Włącz animacje</label></div><div class="panel stack"><h2>Ekran</h2><label class="row"><input type="checkbox" id="keep-screen-awake" aria-describedby="wake-status" '+(state.keepScreenAwake?'checked':'')+(wakeLock.supported?'':' disabled')+'> Nie wygaszaj ekranu</label><p id="wake-status" role="status">'+screenWakeStatus[wakeStatus]+'</p></div><div class="panel stack"><h2>Dane i profile</h2><p>Kopia JSON obejmuje wszystkie profile i ustawienia z tego urządzenia.</p><div class="actions">'+button('parent-mail','Adres e-mail rodzica')+button('vault',state.vault?'Pobierz zaszyfrowaną kopię haseł':'Włącz kopię haseł i pobierz klucz rodzica')+route('users','Zarządzaj profilami')+button('link-profile','Link do logowania na drugim telefonie')+button('export-one','Zapisz mój profil na drugi telefon')+button('import-one','Wczytaj mój profil z pliku')+button('export','Eksportuj kopię')+button('import','Importuj kopię')+button('reset','Resetuj postępy aktywnego profilu',{class:'danger'})+'</div></div><div class="panel stack"><h2>O aplikacji</h2><p>Matematyka na co dzień · wersja 1.0. Ćwiczenia matematyczne dla klas 1–8. Profile i postępy są zapisywane w tej przeglądarce.</p><p>Po pierwszym pełnym uruchomieniu z HTTPS aplikacja może działać offline. Na iPhonie wybierz w Safari „Udostępnij”, potem „Dodaj do ekranu początkowego”. Na Androidzie użyj polecenia instalacji w menu przeglądarki.</p></div></section>'
+ return '<section class="screen narrow">'+head('Ustawienia')+'<div class="panel stack"><h2>Wygląd</h2><div class="choice">'+[['light','Tryb jasny'],['dark','Tryb ciemny']].map(([id,n])=>button('theme',n,{val:id,class:state.theme===id?'selected':'',pressed:state.theme===id})).join('')+'</div><fieldset><legend>Ustawienia koloru</legend><div class="choice">'+Object.entries(palettes).map(([id,name])=>button('accent',name,{val:id,class:(state.accent??'blue')===id?'selected':'',pressed:(state.accent??'blue')===id})).join('')+'</div></fieldset><label class="row"><input type="checkbox" id="motion" '+(state.motion?'checked':'')+'> Włącz animacje</label></div><div class="panel stack"><h2>Ekran</h2><label class="row"><input type="checkbox" id="keep-screen-awake" aria-describedby="wake-status" '+(state.keepScreenAwake?'checked':'')+(wakeLock.supported?'':' disabled')+'> Nie wygaszaj ekranu</label><p id="wake-status" role="status">'+screenWakeStatus[wakeStatus]+'</p></div><div class="panel stack"><h2>Dane i profile</h2><p>Kopia JSON obejmuje wszystkie profile i ustawienia z tego urządzenia.</p><div class="actions">'+button('parent-mail','Adres e-mail rodzica')+button('vault',state.vault?'Pobierz zaszyfrowaną kopię haseł':'Włącz kopię haseł i pobierz klucz rodzica')+route('users','Zarządzaj profilami')+button('link-profile','Link do logowania na drugim telefonie')+button('export-one','Zapisz mój profil na drugi telefon')+button('import-one','Wczytaj mój profil z pliku')+button('export','Eksportuj kopię')+button('import','Importuj kopię')+button('reset','Resetuj postępy aktywnego profilu',{class:'danger'})+'</div></div><div class="panel stack"><h2>O aplikacji</h2><p>Systematyczne biuro nauk · wersja 2.0. Nauka i karty powtórkowe dla klas 1–8. Profile i postępy są zapisywane w tej przeglądarce.</p><p>Po pierwszym pełnym uruchomieniu z HTTPS aplikacja może działać offline. Na iPhonie wybierz w Safari „Udostępnij”, potem „Dodaj do ekranu początkowego”. Na Androidzie użyj polecenia instalacji w menu przeglądarki.</p></div></section>'
 }
 function refreshPets(){
  const p=active()
@@ -357,7 +407,7 @@ function render(scroll=false){
  }
  refreshPets()
  header(p)
- const views={inventory,learn,setup,task:taskScreen,result,shop,pets,stats,rank:rankScreen,profile:profileScreen,users,settings,challenges:p=>'<section class="screen narrow">'+head('Codzienne wyzwania','Klasa '+active().grade+' · Zmiana wyzwań o północy czasu polskiego.')+challengeCards(p,false)+'</section>'}
+ const views={inventory,learn,books,study:studyScreen,setup,task:taskScreen,result,shop,pets,stats,rank:rankScreen,profile:profileScreen,users,settings,challenges:p=>'<section class="screen narrow">'+head('Codzienne wyzwania','Klasa '+active().grade+' · Zmiana wyzwań o północy czasu polskiego.')+challengeCards(p,false)+'</section>'}
  $('main').innerHTML=views[page](p)
  if(scroll)window.scrollTo(0,0)
 }
@@ -421,7 +471,7 @@ function animatePet(i,action,message){
 const palettes={blue:'Niebieski',purple:'Fioletowy',green:'Zielony',berry:'Malinowy'}
 const actions={
  'parent-mail':()=>{const mail=prompt('Adres e-mail rodzica do przypomnień',localStorage.getItem('mat-parent-mail')||'');if(mail&&/^[^\s@?,;]+@[^\s@?,;]+\.[^\s@?,;]+$/.test(mail.trim())){localStorage.setItem('mat-parent-mail',mail.trim());toast('Adres zapisany na urządzeniu.')}},
- remind:()=>{const mail=localStorage.getItem('mat-parent-mail')||'',p=state.profiles.find(x=>x.id===loginTarget)??active();location.href='mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent('Matematyka na co dzień – przypomnienie hasła')+'&body='+encodeURIComponent('Proszę o pomoc w odzyskaniu hasła do '+(pendingLink?'profilu z prywatnego linku':'profilu „'+p.name+'”')+'.');},
+ remind:()=>{const mail=localStorage.getItem('mat-parent-mail')||'',p=state.profiles.find(x=>x.id===loginTarget)??active();location.href='mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent('Systematyczne biuro nauk – przypomnienie hasła')+'&body='+encodeURIComponent('Proszę o pomoc w odzyskaniu hasła do '+(pendingLink?'profilu z prywatnego linku':'profilu „'+p.name+'”')+'.');},
 
  'more-ranks':()=>{boardOpen=!boardOpen;paintBoard()},
  'vault':async()=>{
@@ -444,7 +494,13 @@ const actions={
   const a=document.createElement('a');a.href=url;a.download='moj-profil.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)
  },
 
- grade:v=>{active().grade=Number(v);save();go('learn')},
+ grade:v=>{active().grade=Number(v);selectedSubject=null;save();go('learn')},
+ subject:v=>{if(curriculum[v]?.[active().grade]){selectedSubject=v;render(true)}},
+ 'subjects-back':()=>{selectedSubject=null;go('learn')},
+ 'study-topic':v=>{const t=curriculum[selectedSubject]?.[active().grade]?.[+v];if(t){selectedStudy=+v;page='study';render(true)}},
+ 'book-open':()=>{if(selectedSubject)bookSubject=selectedSubject;go('books')},
+ 'book-grade':v=>{bookGrade=+v;if(!curriculum[bookSubject]?.[bookGrade])bookSubject='math';render(true)},
+ 'book-subject':v=>{if(curriculum[v]?.[bookGrade??active().grade]){bookSubject=v;render(true)}},
  accent:v=>{if(Object.hasOwn(palettes,v)){state.accent=v;save();render()}},
 
  go:v=>go(v),menu:()=>$('menu').showModal(),'close-menu':()=>$('menu').close(),
