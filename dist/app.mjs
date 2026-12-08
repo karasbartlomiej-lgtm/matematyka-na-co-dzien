@@ -254,7 +254,7 @@ function learn(p){
 
 const nounTopicName='Rzeczownik i przypadki'
 const nounTestName='Odmiana rzeczowników przez przypadki'
-const nounTestButton=()=>button('noun-test',nounTestName+' · 40 rzeczowników',{class:'wide'})
+const nounTestButton=()=>button('noun-test',active().nounTestProgress?'Wznów test odmiany rzeczowników':nounTestName+' · 40 rzeczowników',{class:'wide'})
 function subjectPanel(p){
  const grade=p.grade, current=subjects.find(s=>s[0]===selectedSubject), topics=curriculum[selectedSubject]?.[grade]
  if(!current||!topics)return '<section class="stack"><div class="section-top"><h2>Przedmioty</h2><small>Klasa '+grade+'</small></div><div class="subject-grid">'+subjects.map(([id,name,symbol])=>{
@@ -325,17 +325,26 @@ function startNounTest(){
  const id=studyId('pol',index)
  chosen={id:'pol-noun-cases',name:nounTestName}
  level=4
- beginStudySession(nounCaseQuestions(id),'noun-cases')
+ const questions=nounCaseQuestions(id)
+ const p=active()
+ let progress=p.nounTestProgress
+ if(!Number.isInteger(progress?.done)||progress.done<0||progress.done>=questions.length||
+    !Number.isInteger(progress.good)||progress.good<0||progress.good>progress.done){
+  progress={done:0,good:0}
+  p.nounTestProgress=progress
+  save()
+ }
+ beginStudySession(questions,'noun-cases',progress)
 }
-function beginStudySession(questions,scope){
- session={grade:active().grade,limit:questions.length,questions,question:questions[0],done:0,good:0,input:'',checked:false,study:true,level,subject:selectedSubject,scope}
+function beginStudySession(questions,scope,{done=0,good=0}={}){
+ session={grade:active().grade,limit:questions.length,questions,question:questions[done],done,good,input:'',checked:false,study:true,level,subject:selectedSubject,scope}
  page='task';render(true)
 }
 function studyQuizScreen(){
  const s=session,q=s.question
  const input=q.type==='abc'?'<div class="stack" role="group" aria-label="Wybierz odpowiedź">'+q.options.map((o,i)=>button('narnia-choice',String.fromCharCode(65+i)+'. '+esc(o),{val:i,pressed:s.input===o,disabled:s.checked,class:s.input===o?'selected':''})).join('')+'</div>':'<label class="form-row">Wpisz krótką odpowiedź<input class="answer" id="answer" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="160" value="'+esc(s.input)+'" '+(s.checked?'readonly':'')+'></label>'
  const feedback=s.checked?'<div class="feedback '+(s.ok?'':'error')+'" role="status"><strong>'+(s.ok?'Poprawnie! ':'Nie tym razem. ')+signedPoints(pointsForAnswer(s.ok,s.level,q.id))+' pkt</strong><p>'+esc(q.explanation)+'</p></div>':''
- return '<section class="screen narrow stack"><div class="row spaced"><h2>'+esc(chosen.name)+'</h2><span class="badge">Pytanie '+(s.done+(s.checked?0:1))+' / '+s.limit+'</span></div><form id="answer-form" class="panel stack"><small>'+esc(q.topic)+' · '+(q.type==='abc'?'Wybierz odpowiedź':'Pytanie otwarte')+'</small><div class="question">'+esc(q.prompt)+'</div>'+input+feedback+'<div class="actions"><button type="submit" class="primary" '+(s.checked?'disabled':'')+'>Sprawdź</button>'+button('next',s.done===s.limit?'Zobacz podsumowanie':'Następne pytanie',{disabled:!s.checked,class:s.checked?'primary':''})+'</div></form>'+button('finish','Zakończ test')+'</section>'
+ return '<section class="screen narrow stack"><div class="row spaced"><h2>'+esc(chosen.name)+'</h2><span class="badge">Pytanie '+(s.done+(s.checked?0:1))+' / '+s.limit+'</span></div><form id="answer-form" class="panel stack"><small>'+esc(q.topic)+' · '+(q.type==='abc'?'Wybierz odpowiedź':'Pytanie otwarte')+'</small><div class="question">'+esc(q.prompt)+'</div>'+input+feedback+'<div class="actions"><button type="submit" class="primary" '+(s.checked?'disabled':'')+'>Sprawdź</button>'+button('next',s.done===s.limit?'Zobacz podsumowanie':'Następne pytanie',{disabled:!s.checked,class:s.checked?'primary':''})+'</div></form>'+(s.scope==='noun-cases'?(s.done<s.limit?route('learn','Przerwij test'):''):button('finish','Zakończ test'))+'</section>'
 }
 function bookReadings(subject,grade,topics){
  const items=(publications[subject]||[]).filter(x=>grade>=x.min&&grade<=(x.max??8))
@@ -492,6 +501,10 @@ function check(){
  session.done++
  if(session.ok)session.good++
  gradeAnswer(p,session.grade,session.study?session.question.id:chosen.id,session.study?session.level:chosen.id==='narnia'?session.question.level:level,session.ok)
+ if(session.scope==='noun-cases'){
+  if(session.done===session.limit)delete p.nounTestProgress
+  else p.nounTestProgress={done:session.done,good:session.good}
+ }
  const stored=save()
  render()
  if(session.ok&&stored){
@@ -624,6 +637,7 @@ const actions={
  import:()=>$('backup').click(),
  reset:()=>confirmAction('Wyzerować monety, zwierzęta, wyzwania i postępy aktywnego profilu?',()=>{
   const p=active(), clean=profile(p.name)
+  delete p.nounTestProgress
   Object.assign(p,{...clean,id:p.id,grade:p.grade,avatar:p.avatar.type==='pet'?clean.avatar:p.avatar})
   session=null;save();render();toast('Postępy wyzerowane.')
  })
