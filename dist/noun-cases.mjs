@@ -1,11 +1,11 @@
 const cases = [
-  ['Mianownik', 'Kto? Co?'],
-  ['Dopełniacz', 'Kogo? Czego?'],
-  ['Celownik', 'Komu? Czemu?'],
-  ['Biernik', 'Kogo? Co?'],
-  ['Narzędnik', 'Z kim? Z czym?'],
-  ['Miejscownik', 'O kim? O czym?'],
-  ['Wołacz', 'Zawołaj!']
+  'Mianownik',
+  'Dopełniacz',
+  'Celownik',
+  'Biernik',
+  'Narzędnik',
+  'Miejscownik',
+  'Wołacz'
 ]
 
 // Każdy wiersz zawiera siedem form w szkolnej kolejności przypadków.
@@ -56,12 +56,12 @@ export function nounCaseQuestions(id) {
   return paradigms.flatMap((row, nounIndex) => {
     const forms = row.split(' ')
     const noun = forms[0]
-    return cases.map(([name, hint], caseIndex) => {
+    return cases.map((name, caseIndex) => {
       const answer = forms[caseIndex]
       return {
         id, type: 'open', answers: [answer],
         topic: 'Rzeczownik ' + (nounIndex + 1) + ' z ' + paradigms.length + ' · Przypadek ' + (caseIndex + 1) + ' z ' + cases.length,
-        prompt: '„' + noun + '” · ' + name + ' liczby pojedynczej. ' + hint,
+        prompt: '„' + noun + '” · ' + name,
         explanation: name + ' · ' + answer
       }
     })
