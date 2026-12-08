@@ -1,6 +1,7 @@
 import {openSync,newToken} from './profile-sync.mjs'
 import { createFamilyVault, sealPassword, verifyProfile } from './profile-lock.mjs'
 import { grades, levels, exercise, matches, parse } from './math.mjs'
+import { nounCaseQuestions } from './noun-cases.mjs'
 import { narniaSession, narniaMatches } from './narnia-bank.mjs'
 import { supplies, stock, buySupply, getSupply, animals, groups, ranks, thresholds, profile, initial, record, progress, rank, dailyStats, dailySet, value, claim, claimed, gradeAnswer, buy, care, readPet, feedingStatus, foodDuration, foodInventory, foodReserveMs, migratePets, pointsForAnswer, valid, today } from './game.mjs'
 
@@ -251,13 +252,16 @@ function learn(p){
  return '<div class="dashboard"><div class="stack"><section class="hero"><div class="hero-art" aria-hidden="true"><img src="./logo.svg" alt=""><span>+</span><span>✦</span></div><div class="kicker">Systematyczne biuro nauk · Klasa '+p.grade+'</div><h1 class="hero-title">Cześć, '+esc(p.name)+'!</h1><p>Rozwiązuj zadania, zbieraj monety i odkrywaj zwierzęta.</p></section>'+playerList()+'<div class="mobile-status"><span>'+ranks[r.index]+'</span>'+route('challenges',icon('challenges')+' Wyzwania dnia')+'</div><div>'+route('users',icon('users')+' Zmień użytkownika')+'</div><section class="stack"><h2>Wybierz klasę</h2><div class="grade-list">'+grades.slice(1).map((_,i)=>button('grade',i+1,{val:i+1,pressed:p.grade===i+1,class:p.grade===i+1?'primary':'',label:'Klasa '+(i+1)})).join('')+'</div></section>'+subjectPanel(p)+'</div><aside class="stack"><section class="panel"><div class="section-top"><h2>Wyzwania dnia</h2>'+icon('challenges')+'</div>'+challengeCards(p,true)+route('challenges','Zobacz wyzwania','wide')+'</section><section class="rank-card"><div class="kicker">Twoja ranga</div><h3>'+ranks[r.index]+'</h3><p>'+r.total+' opanowanych kategorii</p>'+route('rank','Zobacz rangi')+'</section></aside></div>'
 }
 
+const nounTopicName='Rzeczownik i przypadki'
+const nounTestName='Odmiana rzeczowników przez przypadki'
+const nounTestButton=()=>button('noun-test',nounTestName+' · 40 rzeczowników',{class:'wide'})
 function subjectPanel(p){
  const grade=p.grade, current=subjects.find(s=>s[0]===selectedSubject), topics=curriculum[selectedSubject]?.[grade]
  if(!current||!topics)return '<section class="stack"><div class="section-top"><h2>Przedmioty</h2><small>Klasa '+grade+'</small></div><div class="subject-grid">'+subjects.map(([id,name,symbol])=>{
   const available=!!curriculum[id]?.[grade]
   return button('subject','<span class="symbol" aria-hidden="true">'+symbol+'</span><strong>'+esc(name)+'</strong><small>'+(available?curriculum[id][grade].length+' tematów':'Inne klasy')+'</small>',{val:id,class:'subject-folder',disabled:!available})
  }).join('')+'</div><p>W klasach 1–3 przyroda, muzyka i informatyka są pokazane jako części edukacji wczesnoszkolnej. Historia i edukacja zdrowotna: klasy 4–8 (materiały edukacyjne); muzyka: klasy 1–7. Rozkład tematów jest orientacyjny.</p></section>'
- return '<section class="stack"><div class="section-top"><h2>'+esc(current[1])+'</h2><small>Klasa '+grade+' · '+topics.length+' tematów</small></div>'+button('subjects-back','← Wszystkie przedmioty')+button('quiz-all','📝 Test z całego przedmiotu',{class:'primary'})+'<div class="topics">'+topics.map((t,i)=>{
+ return '<section class="stack"><div class="section-top"><h2>'+esc(current[1])+'</h2><small>Klasa '+grade+' · '+topics.length+' tematów</small></div>'+button('subjects-back','← Wszystkie przedmioty')+button('quiz-all','📝 Test z całego przedmiotu',{class:'primary'})+(selectedSubject==='pol'&&topics.some(t=>t.name===nounTopicName)?nounTestButton():'')+'<div class="topics">'+topics.map((t,i)=>{
   const linked=t.links.map(id=>grades[grade].find(c=>c.id===id)).filter(Boolean)
   const quizProgress=progress(record(p,grade,studyId(selectedSubject,i)));const percent=linked.length?Math.max(quizProgress,Math.round(linked.reduce((sum,c)=>sum+progress(record(p,grade,c.id)),0)/linked.length)):quizProgress
   return button('study-topic','<span class="symbol">'+(i+1)+'</span><strong>'+esc(t.name)+'</strong><span class="topic-meta">'+('<small>'+percent+'%</small>'+bar(percent,t.name))+'</span>'+icon('next'),{val:i,class:'topic'})
@@ -267,7 +271,7 @@ function studyScreen(p){
  const t=curriculum[selectedSubject]?.[p.grade]?.[selectedStudy]
  if(!t)return '<section class="screen narrow">'+button('subjects-back','Wróć do przedmiotów')+'</section>'
  const linked=t.links.map(id=>grades[p.grade].find(c=>c.id===id)).filter(Boolean)
- return '<section class="screen narrow stack">'+head(esc(t.name),'Klasa '+p.grade)+'<div class="panel stack"><h2>Zapamiętaj</h2><p>'+esc(t.note)+'</p><h2>Dowiedz się więcej</h2><p>'+esc(topicReading(selectedSubject,p.grade,selectedStudy))+'</p>'+(linked.length?'<h2>Ćwiczenia</h2>'+linked.map(c=>button('topic',esc(c.name),{val:c.id,class:'wide'})).join(''):'<p>Po przeczytaniu notatki sprawdź swoją wiedzę w teście.</p>')+'</div>'+button('quiz-topic','📝 Test z tego tematu',{class:'primary'})+button('quiz-all','Test z całego przedmiotu')+button('book-open','📚 Zobacz karty nauki')+route('learn','← Wróć do tematów')+'</section>'
+ return '<section class="screen narrow stack">'+head(esc(t.name),'Klasa '+p.grade)+'<div class="panel stack"><h2>Zapamiętaj</h2><p>'+esc(t.note)+'</p><h2>Dowiedz się więcej</h2><p>'+esc(topicReading(selectedSubject,p.grade,selectedStudy))+'</p>'+(linked.length?'<h2>Ćwiczenia</h2>'+linked.map(c=>button('topic',esc(c.name),{val:c.id,class:'wide'})).join(''):'<p>Po przeczytaniu notatki sprawdź swoją wiedzę w teście.</p>')+'</div>'+(selectedSubject==='pol'&&t.name===nounTopicName?nounTestButton():'')+button('quiz-topic','📝 Test z tego tematu',{class:'primary'})+button('quiz-all','Test z całego przedmiotu')+button('book-open','📚 Zobacz karty nauki')+route('learn','← Wróć do tematów')+'</section>'
 }
 const xml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]))
 function wrapStudy(value, max=52){
@@ -312,7 +316,19 @@ function startQuiz(){
  const questions=studyQuestions(selectedSubject,p.grade,level,quizCount,focus)
  if(!questions.length){toast('Wybierz temat.');return}
  chosen={id:'study-quiz',name:quizScope==='topic'?curriculum[selectedSubject][p.grade][selectedStudy].name:subject[1]+' – test'}
- session={grade:p.grade,limit:questions.length,questions,question:questions[0],done:0,good:0,input:'',checked:false,study:true,level,subject:selectedSubject,scope:quizScope}
+ beginStudySession(questions,quizScope)
+}
+function startNounTest(){
+ const topics=curriculum.pol[active().grade]
+ const index=topics.findIndex(t=>t.name===nounTopicName)
+ if(index<0)return
+ const id=studyId('pol',index)
+ chosen={id:'pol-noun-cases',name:nounTestName}
+ level=4
+ beginStudySession(nounCaseQuestions(id),'noun-cases')
+}
+function beginStudySession(questions,scope){
+ session={grade:active().grade,limit:questions.length,questions,question:questions[0],done:0,good:0,input:'',checked:false,study:true,level,subject:selectedSubject,scope}
  page='task';render(true)
 }
 function studyQuizScreen(){
@@ -549,6 +565,7 @@ const actions={
  subject:v=>{if(curriculum[v]?.[active().grade]){selectedSubject=v;render(true)}},
  'subjects-back':()=>{selectedSubject=null;go('learn')},
  'study-topic':v=>{const t=curriculum[selectedSubject]?.[active().grade]?.[+v];if(t){selectedStudy=+v;page='study';render(true)}},
+ 'noun-test':startNounTest,
  'quiz-topic':()=>{quizScope='topic';quizCount=10;level=4;page='quiz-setup';render(true)},
  'quiz-all':()=>{quizScope='subject';quizCount=10;level=4;if(!curriculum[selectedSubject]?.[active().grade]?.[selectedStudy])selectedStudy=0;page='quiz-setup';render(true)},
  'quiz-scope':v=>{quizScope=v;quizCount=10;render()},
@@ -562,7 +579,7 @@ const actions={
  topic:v=>{const topic=grades[active().grade].find(c=>c.id===v);if(topic){if(topic.id==='narnia'){level=0;limit=10}else if(chosen?.id==='narnia'){level=4;limit=10}chosen=topic;page='setup';render(true)}},
  level:v=>{level=+v;render()},limit:v=>{limit=+v;render()},start,next,
  'narnia-choice':v=>{if(session&&!session.checked&&session.question.type==='abc'){session.input=session.question.options[+v];render()}},
- finish:()=>{page='result';render(true)},again:()=>{page=session?.study?'quiz-setup':'setup';render(true)},key:useKey,
+ finish:()=>{page='result';render(true)},again:()=>{if(session?.scope==='noun-cases'){startNounTest();return}page=session?.study?'quiz-setup':'setup';render(true)},key:useKey,
  group:v=>{group=+v;render()},
  buy:v=>{if(buy(active(),+v)){save();animatePet(+v,'buy','Kupiono: '+animals[v][0]+'!')}},
  'buy-supply':id=>{
